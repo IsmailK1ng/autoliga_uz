@@ -1311,7 +1311,7 @@ cards.forEach(function(card, i) {
                 photoEl.src = photo;
                 photoEl.alt = [name, position].filter(Boolean).join(', ');
             } else {
-                photoEl.src = "/static/images/default-avatar.png";
+                photoEl.src = "{% static 'images/default-avatar.png' %}";
                 photoEl.alt = '';
             }
 

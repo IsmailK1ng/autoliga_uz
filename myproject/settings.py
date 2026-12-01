@@ -308,7 +308,15 @@ STATIC_ROOT = (
     BASE_DIR / 'staticfiles' 
     if DEBUG else '/home/autolig1/public_html/static'
 )
-STATICFILES_DIRS = []  
+STATICFILES_DIRS = []
+
+# Static URLs carry ?v=<content hash> (DEBUG off) so a changed CSS/JS file gets a new URL despite
+# the host's 30-day cache. Hash read from STATIC_ROOT: deploy = collectstatic, then restart.
+# "default" is Django's default (media uploads), unchanged.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "myproject.storage.VersionedStaticFilesStorage"},
+}
 
 
 MEDIA_URL = '/media/'

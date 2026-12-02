@@ -8,14 +8,14 @@
     {# own <head> (does not extend base.html): the same single GTM + analytics includes #}
     {% include 'main/includes/gtm_head.html' %}
     {% include 'main/includes/datalayer_events.html' %}
-    {# view_model for GTM (docs/GA4_DATALAYER_EVENTS.md); price_from: lowest active trim price in UZS, 0 when none #}
+    {# view_model for GTM (docs/GA4_DATALAYER_EVENTS.md); price_from: lowest active trim price in UZS, left out when there is none #}
     <script>
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
             event: 'view_model',
             car_model: '{{ product.slug|escapejs }}',
-            car_brand: '{{ product.category.slug|default:""|escapejs }}',
-            price_from: {{ price_from|default:0|unlocalize }}
+            car_brand: '{{ product.category.slug|default:""|escapejs }}'{% if price_from %},
+            price_from: {{ price_from|unlocalize }}{% endif %}
         });
     </script>
     {% include 'main/includes/analytics.html' %}

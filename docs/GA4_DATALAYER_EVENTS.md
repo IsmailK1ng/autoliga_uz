@@ -9,9 +9,9 @@ No analytics tag (gtag, ym) was added to the code for this task. The GTM setup (
 |---|---|---|
 | `lead_submit` | After the server answers 2xx to a form. Never on a validation error or a server error. Once per submission. | `form_type`, `car_model`, `car_brand`, `dealer`, `page_type` |
 | `form_start` | The first time the visitor focuses or types in a form, once per page load. | `form_type`, `car_model`, `page_type` |
-| `view_model` | When a model page `/products/<slug>/` loads, right after the GTM snippet. | `car_model`, `car_brand`, `price_from` (number in UZS, `0` when the model has no trim price) |
+| `view_model` | When a model page `/products/<slug>/` loads, right after the GTM snippet. | `car_model`, `car_brand`, `price_from` (number in UZS; the key is left out when the model has no trim price) |
 
-Every key is always present. A key with no value is the empty string `""`.
+Every key is always present (except `price_from` of `view_model`, see above). A key with no value is the empty string `""`.
 `car_model` is the product slug. `car_brand` is the brand (`ProductCategory`) slug.
 
 **No personal data.** `lead_submit` and `form_start` go through one helper, `window.autoligaTrack` in `main/templates/main/includes/datalayer_events.html`. The helper copies only the five keys above, so the name, phone, message and region never reach the dataLayer, even if a caller passes them by mistake.

@@ -1,8 +1,9 @@
 from django.contrib.sitemaps import Sitemap
+from django.db.models import Max
 from django.urls import reverse
 
 from .language import object_languages
-from .models import Dealer, News, Product, ProductCategory
+from .models import BranchManager, Dealer, News, Product, ProductCategory
 
 
 class LanguageSitemap(Sitemap):
@@ -33,6 +34,22 @@ class StaticViewSitemap(LanguageSitemap):
 
     def location(self, item):
         return reverse(item)
+
+    def lastmod(self, item):
+        """Newest real change of what the page shows; None (no <lastmod>) when there is no date at all.
+        home, products: active models; news: active news; dealers: active dealers;
+        contact, team, test_drive: active dealers or managers (managers have only created_at, so an edit
+        of a manager does not move it, a new manager does)."""
+        if not hasattr(self, '_lastmods'):  # 4 queries per sitemap request, not per item or language
+            newest = lambda qs, field: qs.aggregate(m=Max(field))['m']
+            products = newest(Product.objects.filter(is_active=True), 'updated_at')
+            news = newest(News.objects.filter(is_active=True), 'updated_at')
+            dealers = newest(Dealer.objects.filter(is_active=True), 'updated_at')
+            managers = newest(BranchManager.objects.filter(is_active=True), 'created_at')
+            people = max((d for d in (dealers, managers) if d), default=None)
+            self._lastmods = {'home': products, 'products': products, 'news': news, 'dealers': dealers,
+                              'contact': people, 'team': people, 'test_drive': people}
+        return self._lastmods.get(item)
 
 
 class ProductSitemap(LanguageSitemap):
@@ -93,3 +110,7 @@ class DealerSitemap(LanguageSitemap):
 
     def location(self, obj):
         return obj.get_absolute_url()
+
+    def lastmod(self, obj):
+        # NULL for a dealer not saved since the column was added: no <lastmod>, never a made-up date
+        return obj.updated_at

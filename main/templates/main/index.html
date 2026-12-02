@@ -451,15 +451,11 @@
 
 
 
-    <!-- reCAPTCHA v3 -->
-    <script src="https://www.google.com/recaptcha/api.js?render={{ RECAPTCHA_SITE_KEY }}" async defer></script>
-
     <script>
       document.addEventListener('DOMContentLoaded', function () {
         // ===== CONFIG =====
         var LANG = '{{ request.LANGUAGE_CODE|default:"uz" }}';
         var API_BASE = '/api/' + LANG + '/reviews/';
-        var RECAPTCHA_SITE_KEY = '{{ RECAPTCHA_SITE_KEY }}';
         var reviews = [];
 
         // ===== HELPERS =====
@@ -901,17 +897,8 @@
               });
           }
 
-          if (RECAPTCHA_SITE_KEY && typeof grecaptcha !== 'undefined') {
-            grecaptcha.ready(function () {
-              grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'submit_review' }).then(function (token) {
-                sendReview(token);
-              }).catch(function () {
-                sendReview('no-recaptcha');
-              });
-            });
-          } else {
-            sendReview('no-recaptcha');
-          }
+          // The API still requires recaptcha_token (see ReviewCreateSerializer); Google reCAPTCHA was removed.
+          sendReview('no-recaptcha');
         });
       });
     </script>

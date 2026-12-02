@@ -82,8 +82,10 @@ CAPTCHA_FONT_SIZE = 30
 CAPTCHA_IMAGE_SIZE = (120, 40)
 CAPTCHA_NOISE_FUNCTIONS = ('captcha.helpers.noise_arcs', 'captcha.helpers.noise_dots')
 
-# ============ GOOGLE RECAPTCHA V3 ============
-RECAPTCHA_SITE_KEY = config('RECAPTCHA_SITE_KEY', default='')
+# ============ GOOGLE RECAPTCHA (removed from the site) ============
+# The review form no longer loads reCAPTCHA and always sends recaptcha_token "no-recaptcha".
+# Keep this EMPTY: ReviewCreateSerializer verifies the token with Google when it is set,
+# and Google rejects "no-recaptcha", so every review would fail with 400.
 RECAPTCHA_SECRET_KEY = config('RECAPTCHA_SECRET_KEY', default='')
 
 # ============ REST FRAMEWORK ============

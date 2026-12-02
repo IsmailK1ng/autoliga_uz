@@ -167,7 +167,6 @@ def index(request):
                 .replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'),
             'featured_count': len(slider_data),
             'productCategory': productCategory,
-            'RECAPTCHA_SITE_KEY': getattr(settings, 'RECAPTCHA_SITE_KEY', ''),
             'team_managers': team_managers,
             'hero_xl': hero_xl_slides(current_lang),  # desktop hero slider (>= 1200px), separate from slider_products
         }
@@ -313,7 +312,6 @@ def test_drive(request):
         'products': products,
         'dealers': [dealer_card(d, getattr(request, 'LANGUAGE_CODE', 'uz')) for d in dealers],
         'selected_model': request.GET.get('model', ''),
-        'RECAPTCHA_SITE_KEY': getattr(settings, 'RECAPTCHA_SITE_KEY', ''),
     })
 
 

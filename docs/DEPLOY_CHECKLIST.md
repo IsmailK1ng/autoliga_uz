@@ -562,7 +562,7 @@ For new uploads, run the command again (or schedule it as a cPanel cron, e.g. ni
 ### F. PageSpeed
 Test https://pagespeed.web.dev for `/`, `/products/`, `/brand/<brand>/`, `/products/<model>/` and `/dealers/`, on mobile and desktop.
 - Record LCP, CLS and INP before image conversion (D) and after it.
-- The footer Yandex map and the reCAPTCHA loading were left as they are on purpose. Decide about them from these numbers.
+- The footer Yandex map was left as it is on purpose. Decide about it from these numbers. (Google reCAPTCHA was removed; keep `RECAPTCHA_SECRET_KEY` empty in `.env`, or every review fails.)
 
 ### G. Translation report (after Stage 2)
 It is read-only: only SELECTs, inside a transaction that PostgreSQL marks READ ONLY.

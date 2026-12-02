@@ -62,7 +62,7 @@ Nothing of this was invented in the code. Empty fields hide the block or use an 
 | GEELY | Sold or not: brand data, or removal from the Organization description | site owner |
 | Availability in Google data | Currently not sent. Add it only if someone keeps it up to date. | marketing |
 | Head office as a dealer page | Yes: entered as a dealer. No: stays in the footer and contacts only. | marketing |
-| Footer Yandex map, reCAPTCHA loading | Left unchanged on purpose. Decide from the production PageSpeed numbers. | developer + owner |
+| Footer Yandex map | Left unchanged on purpose. Decide from the production PageSpeed numbers. (Google reCAPTCHA: removed.) | developer + owner |
 | `/api/kg/` legacy rule | Kept unchanged. Remove only after the logs, the Telegram bot and any partner client show it is unused. | developer |
 
 ## 6. Broken project test suite (separate task)

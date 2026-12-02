@@ -158,7 +158,6 @@ class SecurityHeadersMiddleware:
                 "default-src 'self'; "
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
                 "https://www.googletagmanager.com https://www.google-analytics.com "
-                "https://www.google.com https://www.gstatic.com "
                 "https://mc.yandex.ru https://yastatic.net; "
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "font-src 'self' https://fonts.gstatic.com data:; "

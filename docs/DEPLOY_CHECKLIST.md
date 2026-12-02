@@ -489,6 +489,79 @@ Then point `main` back on your computer. Locally, revert the three commits in re
 
 ---
 
+## Dealer slugs
+
+Two commits: `feat(dealers): slug URLs /dealers/<slug>/ with 301 from the id URL` and `feat(sitemap): lastmod from real data only`.
+- **One migration, `main.0023_dealer_slug_updated_at`:** two nullable columns on `main_dealer`, `slug` and `updated_at`. No data migration; existing dealers keep both NULL.
+- **No new packages, no static files**, so no `collectstatic`.
+- **Migrate BEFORE the restart.** The new code reads `main_dealer.slug` on every dealer, contact, team and test-drive page and in the sitemap. Without the column those pages fail with 500. Run `git pull` and `migrate` in one command line: Passenger can start a process on the new code at any time.
+- **What visitors see.** Nothing changes until slugs are entered: every dealer stays on `/dealers/<id>/`. Once a dealer has a slug, its page moves to `/dealers/<slug>/` and the id URL answers 301 there, in the same language and with the query string.
+
+### 1. Backup (server)
+Run **"Before you start" (a)** at the top of this file (the DB dump). Then:
+```bash
+cd /home/autolig1/site
+git rev-parse HEAD > ~/backups/before_dealer_slugs_commit.txt
+```
+
+### 2. Code, migration, restart (server)
+```bash
+git status                                                        # must be clean
+git pull --ff-only origin main && python manage.py migrate --plan # the plan must list ONLY main.0023_dealer_slug_updated_at
+                                                                  # (Add field slug, Add field updated_at, Alter field updated_at)
+python manage.py migrate                                          # right away; only if the plan above was exactly that
+python manage.py showmigrations main | tail -2                    # [X] 0023_dealer_slug_updated_at
+touch /home/autolig1/site/tmp/restart.txt                         # or cPanel Restart, AFTER migrate
+python manage.py check --deploy 2>&1 | tail -3
+tail -n 30 /home/autolig1/site/logs/errors.log                    # no "main_dealer.slug" / "updated_at" errors
+```
+If the plan lists anything besides `main.0023`, stop and check before migrating.
+
+### 3. Enter the slugs (admin)
+Admin → *Dilerlar - Diler markazlari* → a dealer → section **SEO** → field **Slug (URL)** → Save.
+- Lowercase Latin letters, digits and hyphens only, with at least one letter, e.g. `jetour-yunusobod`. Spaces, capitals and Cyrillic are refused with a message. Each slug must be unique.
+- Pick the final slug the first time. A later change keeps working, because the old slug URL is redirected automatically (a row under *Redirects*), but Google has to relearn the URL.
+- An empty field means the dealer stays on `/dealers/<id>/`.
+- "Yangilangan" (section *Sozlamalar*, read-only) shows the last save. It is the dealer's `<lastmod>` in the sitemap; a dealer not saved since the deploy has none.
+
+### 4. Checks (Windows CMD)
+Right after the deploy (no slugs yet; `<id>` = an active dealer's id from the admin URL):
+```bat
+for %u in (/dealers/ /ru/dealers/ /dealers/<id>/ /en/dealers/<id>/ /contact/ /team/ /test-drive/ /sitemap.xml) do @curl -s -o NUL -w "%{http_code} %u\n" https://autoliga.uz%u
+:: 200 on every line
+```
+After entering a slug for that dealer:
+```bat
+curl -s -o NUL -w "%{http_code} %{redirect_url}\n" "https://autoliga.uz/ru/dealers/<id>/?utm_source=test"
+:: 301 https://autoliga.uz/ru/dealers/<slug>/?utm_source=test   (one hop, language and query kept)
+for %u in (/dealers/<slug>/ /ru/dealers/<slug>/ /en/dealers/<slug>/) do @curl -s -o NUL -w "%{http_code} %u\n" https://autoliga.uz%u
+:: 200 on every line
+curl -s https://autoliga.uz/ru/dealers/<slug>/ | findstr /c:"rel=\"canonical\"" /c:"hreflang"
+:: every dealer URL in these lines is .../dealers/<slug>/, none is .../dealers/<id>/
+curl -s https://autoliga.uz/sitemap.xml | find /c "/dealers/<slug>/"
+:: 3 or more  (the uz, ru and en entries, plus their alternates)
+```
+If the Engintron cache serves an old copy that still shows `/dealers/<id>/`, wait a few minutes or purge it.
+
+### 5. Rollback
+**Before any slug is entered**, this is a plain code reset:
+```bash
+cd /home/autolig1/site
+git checkout --detach $(cat ~/backups/before_dealer_slugs_commit.txt)
+touch /home/autolig1/site/tmp/restart.txt
+```
+The two columns stay. The old code never reads them, and a later redeploy finds the data again. To remove them as well, run `python manage.py migrate main 0022` **before** the `git checkout` above, while the new code is still in place.
+
+**After slugs are entered**, the old code has no slug route: every `/dealers/<slug>/` URL answers 404, including those that Google already took from the sitemap and the canonical tags. To avoid that:
+1. While the new code is still live, clear the **Slug (URL)** field of every dealer that has one, and save. Each save writes a redirect row `/dealers/<slug>/` → `/dealers/<id>/`.
+2. Then run the code reset above.
+
+The old code follows those rows (checked on the old code): `/ru/dealers/<slug>/?x` answers 301 to `/ru/dealers/<id>/?x`. Do not run `migrate main 0022` in this case if the slugs should come back later; it deletes them.
+
+Then point `main` back on your computer.
+
+---
+
 ## After the deploy (manual steps)
 
 ### A. Soueast slug (after Stage 1 is live)

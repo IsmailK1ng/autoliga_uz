@@ -785,7 +785,7 @@ class ProductCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ReviewCreateThrottle(AnonRateThrottle):
-    """1 ta IP dan kuniga faqat 1 ta comment"""
+    """1 review per hour per IP (settings REST_FRAMEWORK DEFAULT_THROTTLE_RATES['review_create'] = '1/hour')"""
     scope = 'review_create'
 
     THROTTLE_MESSAGES = {

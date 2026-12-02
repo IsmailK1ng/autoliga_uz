@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import RegexValidator
 from django.contrib.auth.models import User
 from django.utils.text import slugify
 from unidecode import unidecode
@@ -955,6 +956,18 @@ class Dealer(models.Model):
 
     is_active = models.BooleanField("Faol", default=True)
     order = models.PositiveIntegerField("Tartib", default=0)
+    # Page address /dealers/<slug>/, entered by hand. Empty: the page stays /dealers/<id>/.
+    # At least one letter: an all-digit slug would be taken for an id by dealers/<int:pk>/.
+    slug = models.SlugField(
+        "Slug (URL)", max_length=100, unique=True, null=True, blank=True,
+        validators=[RegexValidator(
+            r'^(?=[a-z0-9-]*[a-z])[a-z0-9]+(?:-[a-z0-9]+)*$',
+            "Faqat kichik lotin harflari, raqamlar va chiziqcha (-), kamida bitta harf. Masalan: jetour-yunusobod",
+        )],
+        help_text="Sahifa manzili /dealers/<slug>/. Masalan: jetour-yunusobod. Bo'sh bo'lsa: /dealers/<id>/. "
+                  "O'zgartirilsa eski manzil yangisiga 301 bilan yo'naltiriladi.",
+    )
+    updated_at = models.DateTimeField("Yangilangan", auto_now=True, null=True)
 
     class Meta:
         verbose_name = " - Diler"
@@ -964,8 +977,18 @@ class Dealer(models.Model):
     def __str__(self):
         return f"{self.name} ({self.get_region_display()})"
 
+    def clean(self):
+        # empty -> NULL: several dealers without a slug do not clash on unique
+        self.slug = (self.slug or '').strip() or None
+
+    def save(self, *args, **kwargs):
+        self.slug = (self.slug or '').strip() or None
+        super().save(*args, **kwargs)
+
     def get_absolute_url(self):
         from django.urls import reverse
+        if self.slug:
+            return reverse('dealer_detail', kwargs={'slug': self.slug})
         return reverse('dealer_detail', kwargs={'pk': self.pk})
 
 

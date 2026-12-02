@@ -8,7 +8,7 @@ empty in the admin is left out of the markup; nothing is filled in by hand.
     Organization    every page (base.html and the standalone product page)
     BreadcrumbList  every internal page, same items as the visual breadcrumb
     Car             model page; AggregateOffer only when a trim has a price
-    AutoDealer      /dealers/, /contact/ (every active dealer), /dealers/<pk>/
+    AutoDealer      /dealers/, /contact/ (every active dealer), /dealers/<slug>/ (/dealers/<id>/ without a slug)
     NewsArticle     /news/<slug>/
     FAQPage         /brand/<slug>/ (views.brand_detail), static pages and model pages
                     (seo.FAQItem, seo_tags.page_faq_jsonld): only with a visible FAQ block

@@ -28,7 +28,7 @@ from .serializers import (
 from django.utils import timezone
 import logging
 import json
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from .dealer_info import dealer_card, group_by_region, map_embed_url
 from .images import image_info
 from .language import object_languages
@@ -282,13 +282,17 @@ def team(request):
     })
 
 
-def dealer_detail(request, pk):
-    """Diler markazi batafsil sahifasi"""
-    dealer = get_object_or_404(
-        Dealer.objects.prefetch_related('images', 'managers'),
-        pk=pk,
-        is_active=True
-    )
+def dealer_detail(request, pk=None, slug=None):
+    """Diler markazi batafsil sahifasi: /dealers/<slug>/, or /dealers/<id>/ for a dealer without a slug.
+    The id URL of a dealer that has a slug answers 301 to the slug URL in the same language, with the
+    query string (one hop)."""
+    lookup = {'slug': slug} if slug is not None else {'pk': pk}
+    dealer = get_object_or_404(Dealer, is_active=True, **lookup)
+    if slug is None and dealer.slug:
+        location = dealer.get_absolute_url()  # reverse() keeps the /ru/ or /en/ prefix of this request
+        query = request.META.get('QUERY_STRING', '')
+        return HttpResponsePermanentRedirect(f'{location}?{query}' if query else location)
+    prefetch_related_objects([dealer], 'images', 'managers')  # the same queries the page always ran
     images = dealer.images.all().order_by('order')
     managers = dealer.managers.filter(is_active=True).order_by('order', 'full_name')
 

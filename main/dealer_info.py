@@ -1,15 +1,15 @@
 # main/dealer_info.py
 """
-Dealer data shown on /dealers/, /dealers/<pk>/, /contact/ and in the AutoDealer
-JSON-LD (SEO TZ tasks 7 and 10). One place, so the visible text, the map data
-and the structured data never disagree. Everything comes from the admin;
-empty fields stay empty.
+Dealer data shown on /dealers/, /dealers/<slug>/ (or /dealers/<id>/ without a slug),
+/contact/ and in the AutoDealer JSON-LD (SEO TZ tasks 7 and 10). One place, so the
+visible text, the map data and the structured data never disagree. Everything comes
+from the admin; empty fields stay empty.
 
 Future city pages: dealers are grouped by `region` (DEALER_REGION_CHOICES keys
 are URL-safe slugs such as "toshkent-shahri", none of them numeric), and the
-groups on /dealers/ already carry id="<region>". A later
-path('dealers/<slug:region>/', ...) does not clash with the existing
-path('dealers/<int:pk>/', ...) dealer pages.
+groups on /dealers/ already carry id="<region>". Dealer pages now use
+path('dealers/<slug:slug>/'), so city pages need their own prefix (for example
+/dealers/city/<region>/) or a region key must never be used as a dealer slug.
 """
 
 import re
@@ -94,7 +94,8 @@ def dealer_card(dealer, language):
     phones = phone_links(dealer.phone)
     return {
         'id': dealer.id,
-        # Dealer has no slug field: the base (uz) name, so the analytics value is the same in every language
+        # Analytics value (GA4 "dealer"), not Dealer.slug: the base (uz) name, the same in every language and
+        # unchanged when a URL slug is entered, so reports keep one value per dealer
         'slug': slugify(unidecode(dealer.name or '')) or str(dealer.id),
         'name': translated(dealer, 'name'),
         'region': dealer.region,

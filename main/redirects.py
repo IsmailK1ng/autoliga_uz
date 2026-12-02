@@ -95,7 +95,9 @@ def _live_page(path):
         'product_detail': lambda kw: Product.objects.filter(slug=kw.get('product_id'), is_active=True).exists(),
         'brand': lambda kw: ProductCategory.objects.filter(slug=kw.get('slug'), is_active=True).exists(),
         'news_detail': lambda kw: News.objects.filter(slug=kw.get('slug'), is_active=True).exists(),
-        'dealer_detail': lambda kw: Dealer.objects.filter(pk=kw.get('pk'), is_active=True).exists(),
+        # /dealers/<slug>/ or /dealers/<id>/ (an id URL of a dealer with a slug is live too: it answers 301)
+        'dealer_detail': lambda kw: Dealer.objects.filter(
+            **({'slug': kw['slug']} if 'slug' in kw else {'pk': kw.get('pk')}), is_active=True).exists(),
     }
     check = checks.get(match.url_name)
     return check(match.kwargs) if check else True
@@ -151,20 +153,39 @@ def after_save(redirect):
             other.save()
 
 
+def _save_automatic(old_path, new_path, **target):
+    """Write the slug-history row old_path -> target with ONE save. (get_or_create saved an empty row
+    first, and Redirect.save -> after_save copied that empty target into every row pointing at old_path.)"""
+    from .models import Redirect
+    # the new path is a live page now: a row for it (e.g. slug changed back) would loop
+    Redirect.objects.filter(old_path=new_path).delete()
+    row = Redirect.objects.filter(old_path=old_path).first() or Redirect(old_path=old_path)
+    for f in TARGET_FIELDS:
+        setattr(row, f, None if f in OBJECT_URLS else '')
+    for f, value in target.items():
+        setattr(row, f, value)
+    row.is_active, row.is_automatic = True, True
+    row.save()
+
+
+def record_dealer_slug_change(dealer, old_slug):
+    """Dealer slug history: old /dealers/<old>/ -> the dealer's current URL, as a free-URL row (target_url,
+    no FK). Same rules as the products: one hop (Redirect.save collapses chains), also for /ru/ and /en/."""
+    old_path = object_path('dealer_detail', 'slug', old_slug)
+    with translation.override(settings.LANGUAGE_CODE):
+        new_path = dealer.get_absolute_url()  # /dealers/<new slug>/, or /dealers/<id>/ when the slug was cleared
+    _save_automatic(old_path, new_path, target_url=new_path)
+
+
 def record_slug_change(instance, old_slug):
-    """Slug history: old /products|brand|news/<old>/ -> the object (one hop, also for /ru/ and /en/)."""
-    from .models import News, Product, ProductCategory, Redirect
+    """Slug history: old /products|brand|news|dealers/<old>/ -> the object (one hop, also for /ru/ and /en/)."""
+    from .models import Dealer, News, Product, ProductCategory
+    if isinstance(instance, Dealer):
+        return record_dealer_slug_change(instance, old_slug)
     field = {Product: 'target_product', ProductCategory: 'target_brand', News: 'target_news'}[type(instance)]
     url_name, kwarg = OBJECT_URLS[field]
     old_path, new_path = object_path(url_name, kwarg, old_slug), object_path(url_name, kwarg, instance.slug)
-    # the new path is a live page now: a row for it (e.g. slug changed back) would loop
-    Redirect.objects.filter(old_path=new_path).delete()
-    row, _created = Redirect.objects.get_or_create(old_path=old_path)
-    for f in TARGET_FIELDS:
-        setattr(row, f, None if f in OBJECT_URLS else '')
-    setattr(row, field, instance)
-    row.is_active, row.is_automatic = True, True
-    row.save()
+    _save_automatic(old_path, new_path, **{field: instance})
 
 
 def find_redirect(request, path=None):

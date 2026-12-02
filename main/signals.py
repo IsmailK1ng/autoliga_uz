@@ -48,6 +48,7 @@ def clear_dealer_cache(sender, instance, **kwargs):
 @receiver(pre_save, sender='main.Product')
 @receiver(pre_save, sender='main.ProductCategory')
 @receiver(pre_save, sender='main.News')
+@receiver(pre_save, sender='main.Dealer')
 def remember_old_slug(sender, instance, **kwargs):
     instance._old_slug = None
     if instance.pk:
@@ -59,6 +60,7 @@ def remember_old_slug(sender, instance, **kwargs):
 @receiver(post_save, sender='main.Product')
 @receiver(post_save, sender='main.ProductCategory')
 @receiver(post_save, sender='main.News')
+@receiver(post_save, sender='main.Dealer')
 def save_slug_history(sender, instance, created, **kwargs):
     old_slug = getattr(instance, '_old_slug', None)
     if old_slug and not created and not kwargs.get('raw'):

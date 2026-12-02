@@ -1285,11 +1285,12 @@ class DealerImageInline(admin.TabularInline):
 
 @admin.register(Dealer)
 class DealerAdmin(ContentAdminMixin, TabbedTranslationAdmin):
-    list_display = ('name', 'region', 'phone', 'is_active', 'order')
+    list_display = ('name', 'slug', 'region', 'phone', 'is_active', 'order')
     list_filter = ('region', 'is_active')
     list_editable = ('is_active', 'order')
-    search_fields = ('name', 'address', 'phone')
+    search_fields = ('name', 'slug', 'address', 'phone')
     ordering = ('order', 'name')
+    readonly_fields = ('updated_at',)
     inlines = [DealerImageInline]
     fieldsets = (
         ("Asosiy ma'lumotlar", {
@@ -1308,6 +1309,7 @@ class DealerAdmin(ContentAdminMixin, TabbedTranslationAdmin):
         }),
         ("SEO", {
             'fields': (
+                'slug',
                 'seo_title_uz', 'seo_title_ru', 'seo_title_en',
                 'seo_description_uz', 'seo_description_ru', 'seo_description_en',
             ),
@@ -1320,7 +1322,7 @@ class DealerAdmin(ContentAdminMixin, TabbedTranslationAdmin):
             'classes': ('collapse',),
         }),
         ("Sozlamalar", {
-            'fields': ('is_active', 'order'),
+            'fields': ('is_active', 'order', 'updated_at'),
         }),
     )
 

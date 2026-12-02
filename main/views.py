@@ -873,13 +873,21 @@ class ReviewViewSet(viewsets.GenericViewSet):
                 'message': message,
             }, status=status.HTTP_429_TOO_MANY_REQUESTS)
 
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response({
+        success = Response({
             'success': True,
             'message': 'Спасибо! Ваш отзыв отправлен на проверку. После модерации он появится на сайте.'
         }, status=status.HTTP_201_CREATED)
+
+        # Honeypot: the form's hidden "website" field is empty for people. A bot that fills it
+        # gets the normal success answer, so it learns nothing, but no review is saved.
+        if str(request.data.get('website', '')).strip():
+            logger.warning('Review honeypot filled: review not saved')
+            return success
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return success
 
 
 class TestDriveViewSet(viewsets.GenericViewSet):

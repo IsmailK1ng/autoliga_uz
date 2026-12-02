@@ -444,6 +444,10 @@
               <span class="review-upload-filename" id="reviewFileName"></span>
             </div>
           </div>
+          {# honeypot: hidden from people, bots fill it; the server then saves nothing (ReviewViewSet.create) #}
+          <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+            <input type="text" id="reviewWebsite" name="website" tabindex="-1" autocomplete="off" value="">
+          </div>
           <button type="submit" class="review-submit-btn" id="reviewSubmitBtn">{% if LANGUAGE_CODE == 'uz' %}Yuborish{% elif LANGUAGE_CODE == 'ru' %}Отправить отзыв{% else %}Submit review{% endif %}</button>
         </form>
       </div>
@@ -859,6 +863,7 @@
             formData.append('rating', selectedRating);
             formData.append('text', document.getElementById('reviewText').value.trim());
             formData.append('recaptcha_token', recaptchaToken);
+            formData.append('website', document.getElementById('reviewWebsite').value);
             var photoFile = document.getElementById('reviewPhoto').files[0];
             if (photoFile) formData.append('avatar', photoFile);
 

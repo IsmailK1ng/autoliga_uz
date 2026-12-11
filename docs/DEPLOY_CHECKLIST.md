@@ -560,6 +560,48 @@ The old code follows those rows (checked on the old code): `/ru/dealers/<slug>/?
 
 Then point `main` back on your computer.
 
+## Keep-alive cron, Yandex CSP, brand logos
+
+One commit: `CSP for Yandex.Metrika/Webvisor, 240px brand logos`. No migrations, no packages, no static files.
+- **CSP:** `connect-src` and `frame-src` now allow `mc.yandex.ru`, `mc.yandex.uz`, `mc.yandex.com` and `*.webvisor.com` (Metrika hits and the Webvisor player).
+- **Brand logos on the home page** go through sorl-thumbnail at 240px wide (PNG, never upscaled); SVG logos stay as they are. The Jetour logo was 3840x2160 for a 120x80 box. The first visit after the restart writes the small copies into `media/cache/` (needs write access, see the Ahost request).
+
+### 1. Code, restart (server)
+```bash
+cd /home/autolig1/site
+git rev-parse HEAD > ~/backups/before_keepalive_commit.txt
+git status                                   # must be clean
+git pull --ff-only origin main
+touch /home/autolig1/site/tmp/restart.txt
+```
+
+### 2. Keep-alive cron (cPanel → Cron Jobs)
+Passenger stops an idle app; the first visitor then waits 2–4.5 s for it to start again. A request every 5 minutes keeps one process running (until Ahost sets `PassengerMinInstances`, see `deploy/AHOST_REQUEST.md`).
+- Common Settings: **Once Per Five Minutes** (`*/5 * * * *`)
+- Command:
+```bash
+curl -s -o /dev/null -m 20 -A "autoliga-keepalive" https://autoliga.uz/ >/dev/null 2>&1
+```
+GA4/GTM and Metrika run in the browser, so these requests are not counted as visits. To stop it, delete the cron row.
+
+### 3. Checks (Windows CMD)
+```bat
+curl -sI https://autoliga.uz/ | findstr /i "content-security-policy" | findstr /c:"webvisor.com" /c:"mc.yandex.uz"
+:: one line (the CSP header contains both)
+curl -s https://autoliga.uz/ | findstr /c:"media/cache/"
+:: the brand logo <img> lines point to media/cache/... (SVG logos keep their own URL)
+for /l %i in (1,1,3) do @curl -s -o NUL -w "%{time_starttransfer}\n" https://autoliga.uz/
+:: after the cron has run for 10+ minutes: well under 1 s on every line
+```
+In the browser, open the site with the Yandex.Metrika tag active: DevTools → Console shows no `Content-Security-Policy` errors for `mc.yandex.*` or `webvisor.com`.
+
+### 4. Rollback
+```bash
+git checkout --detach $(cat ~/backups/before_keepalive_commit.txt)
+touch /home/autolig1/site/tmp/restart.txt
+```
+The cron is independent of the code; keep it.
+
 ---
 
 ## After the deploy (manual steps)

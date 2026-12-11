@@ -85,3 +85,22 @@ def gallery_alt(gallery_image, product, number):
         return text
     word = GALLERY_WORD.get(translation.get_language(), GALLERY_WORD['uz'])
     return f'{product.display_name}, {word} {number}'
+
+
+@register.simple_tag
+def brand_icon_url(file, width=240):
+    """A brand logo resized to `width` px (PNG, transparency kept, never upscaled).
+
+    The home brand bar shows the logos at 120x80 (desktop) and 60x40 (mobile), so 240px
+    covers 2x screens; an uploaded 3840px logo (Jetour) no longer goes to every visitor.
+    SVG and anything sorl can't open keep the original file.
+    """
+    if not file:
+        return ''
+    if file.name.lower().endswith('.svg'):
+        return file.url
+    try:
+        from sorl.thumbnail import get_thumbnail
+        return get_thumbnail(file, str(width), format='PNG', upscale=False).url
+    except Exception:
+        return file.url

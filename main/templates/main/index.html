@@ -129,7 +129,7 @@
          
          aria-label="{% if LANGUAGE_CODE == 'ru' %}Цены {{ category.name }}{% elif LANGUAGE_CODE == 'en' %}{{ category.name }} prices{% else %}{{ category.name }} narxlari{% endif %}">
 
-        <img src="{{ category.icon.url }}"
+        <img src="{% brand_icon_url category.icon %}"
            
              alt="{{ category.name }}"
              loading="lazy"
@@ -159,7 +159,7 @@
            onclick="openBrand('{{ category.slug }}', this); return false;"
            aria-label="{% if LANGUAGE_CODE == 'ru' %}Цены {{ category.name }}{% elif LANGUAGE_CODE == 'en' %}{{ category.name }} prices{% else %}{{ category.name }} narxlari{% endif %}">
 
-          <img src="{{ category.icon.url }}" 
+          <img src="{% brand_icon_url category.icon %}"
               
                alt="{{ category.name }}"
                loading="lazy"

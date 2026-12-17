@@ -85,7 +85,8 @@ def map_embed_url(dealer):
     """Embeddable map (no API key) for the dealer page; only with admin coordinates."""
     if dealer.latitude is None or dealer.longitude is None:
         return ''
-    return 'https://maps.google.com/maps?' + urlencode({'q': f'{dealer.latitude},{dealer.longitude}', 'z': 16, 'output': 'embed'})
+    # www.google.com is the Google host the CSP frame-src allows; maps.google.com is blocked there
+    return 'https://www.google.com/maps?' + urlencode({'q': f'{dealer.latitude},{dealer.longitude}', 'z': 16, 'output': 'embed'})
 
 
 def dealer_card(dealer, language):

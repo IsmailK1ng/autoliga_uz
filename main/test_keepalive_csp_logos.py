@@ -35,6 +35,17 @@ class CspTests(TestCase):
             for host in YANDEX:
                 self.assertIn(host, sources, name)
 
+    def test_dealer_map_iframe_host_is_allowed(self):
+        """The dealer page map was blank: its iframe host was not in frame-src."""
+        from decimal import Decimal
+        from urllib.parse import urlsplit
+        from main.dealer_info import map_embed_url
+        from main.models import Dealer
+        url = map_embed_url(Dealer(latitude=Decimal('41.375042'), longitude=Decimal('69.287543')))
+        parts = urlsplit(url)
+        self.assertIn(f'{parts.scheme}://{parts.netloc}', self.directive('frame-src'))
+        self.assertIn('q=41.375042%2C69.287543', url)
+
 
 class BrandIconTests(TestCase):
     def setUp(self):

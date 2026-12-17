@@ -4536,3 +4536,34 @@ html, body {
         margin-top: auto;
     }
 }
+
+/* ===== Mobile scroll performance =====
+   On phones these elements stay on screen (or in the compositor) while the page scrolls,
+   so their blur was recomputed on every frame: the fixed brand bar used blur(100px).
+   A solid background looks the same and costs nothing per frame. */
+@media (max-width: 768px) {
+    .mobile-brand-bar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background-color: var(--base);   /* follows the light/dark theme */
+        background-color: color-mix(in srgb, var(--base) 94%, transparent);
+    }
+
+    /* the cards are opaque white, so their blur was never visible */
+    .mobile-brand-bar .brand-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    /* closed model panels: fixed, 530px tall, blurred, but transparent - keep them out of rendering */
+    .model-panel:not(.active) {
+        visibility: hidden;
+    }
+}
+
+/* the rainbow shimmer repaints every frame (box-shadow animations): only run it on screen */
+.shimmer-btn:not(.is-onscreen) .shimmer,
+.shimmer-btn:not(.is-onscreen) .shimmer::before,
+.shimmer-btn:not(.is-onscreen) .shimmer::after {
+    animation-play-state: paused;
+}

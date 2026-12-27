@@ -231,7 +231,9 @@ MIDDLEWARE = [
 RATE_LIMIT_RULES = {
     '/api/bot/': {'limit': 60, 'window': 60},       # Bot API: 60/min
     '/api/': {'limit': 100, 'window': 60},           # Public API: 100/min
-    '/admin/login/': {'limit': 5, 'window': 300},    # Admin login: 5/5min
+    # Admin login: only sent forms count, opening or refreshing the page never does (one office = one IP).
+    # Wrong passwords: AdminBruteForceMiddleware, 5 in a row -> 15 min.
+    '/admin/login/': {'limit': 30, 'window': 300, 'methods': ('POST',)},
 }
 
 ROOT_URLCONF = 'myproject.urls'

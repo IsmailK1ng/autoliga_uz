@@ -246,7 +246,7 @@ class RateLimitMiddleware:
 
         # 2. Rate limit tekshirish
         rule = self._match_rule(request.path)
-        if rule:
+        if rule and request.method in rule.get('methods', (request.method,)):
             if not self._check_rate(ip, request.path, rule):
                 # Violation counter oshirish
                 self._record_violation(ip)

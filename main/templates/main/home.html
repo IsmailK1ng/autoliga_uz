@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static seo_tags image_tags %}
+{% comment %}Home page, redesign stage 1. Data and texts: main/home_page.py. Styles: css/home.css, script: js/home.js.
+Every card and button is a plain link to a real page; js/home.js only adds the filters and the dialogs.{% endcomment %}
+
+{% block title %}{% home_title %}{% endblock %}
+{% block og_title %}{% home_title %}{% endblock %}
+{% block meta_description %}{% if LANGUAGE_CODE == 'ru' %}Автомобили JETOUR, SOUEAST, JAC и GEELY — в AUTOLIGA. От выбора автомобиля до покупки, от техобслуживания до ремонта — мы рядом на каждом этапе.{% elif LANGUAGE_CODE == 'en' %}JETOUR, SOUEAST, JAC and GEELY cars at AUTOLIGA. From choosing a car to buying it, from maintenance to repair — we are with you at every step.{% else %}JETOUR, SOUEAST, JAC va GEELY avtomobillari — AUTOLIGA’da. Avtomobil tanlashdan xaridgacha, texnik xizmatdan ta’mirlashgacha — har bir bosqichda yoningizdamiz.{% endif %}{% endblock %}
+{% block og_description %}{% if LANGUAGE_CODE == 'ru' %}Автомобили JETOUR, SOUEAST, JAC и GEELY — в AUTOLIGA. От выбора автомобиля до покупки, от техобслуживания до ремонта — мы рядом на каждом этапе.{% elif LANGUAGE_CODE == 'en' %}JETOUR, SOUEAST, JAC and GEELY cars at AUTOLIGA. From choosing a car to buying it, from maintenance to repair — we are with you at every step.{% else %}JETOUR, SOUEAST, JAC va GEELY avtomobillari — AUTOLIGA’da. Avtomobil tanlashdan xaridgacha, texnik xizmatdan ta’mirlashgacha — har bir bosqichda yoningizdamiz.{% endif %}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/autoliga.jpg' %}{% endblock %}
+
+{% block theme_css %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Funnel+Sans:wght@400;500;700&family=Manrope:wght@500..800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/home_header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock theme_css %}
+{% block large_screens_css %}{% endblock %}
+
+{% block content %}
+{% include 'main/includes/home_icons.html' %}
+{% include 'main/includes/header.html' with redesign=True %}
+
+<main>
+  <h1 class="h-sr">{% if LANGUAGE_CODE == 'ru' %}AUTOLIGA — сеть официальных автосалонов и сервисов{% elif LANGUAGE_CODE == 'en' %}AUTOLIGA — network of official car dealerships and service centers{% else %}AUTOLIGA — rasmiy avtosalonlar va servislar tarmog‘i{% endif %}</h1>
+
+  {% if catalog.brands %}
+  <section class="h-posters" aria-label="{{ t.choose_brand }}">
+    {% for brand in catalog.brands %}
+    <a class="h-poster h-poster--{{ brand.slug }}{% if not brand.photo %} h-poster--cut{% endif %}" href="{{ brand.url }}" data-brand-link="{{ brand.slug }}">
+      {% if brand.photo %}<picture><source media="(max-width: 760px)" srcset="{{ brand.photo.src_m }}"><img src="{{ brand.photo.src }}" alt="" fetchpriority="high"></picture>
+      {% else %}<span class="h-poster__cut">{% responsive_img brand.image alt="" sizes="(max-width: 760px) 46vw, 23vw" loading="eager" %}</span>{% endif %}
+      <span class="h-poster__logo">{% if brand.icon %}<img src="{% brand_icon_url brand.icon %}" alt="{{ brand.name }}">{% else %}{{ brand.name }}{% endif %}</span>
+      <span class="h-poster__text">
+        <span><strong>{{ brand.count_label }}</strong><span>{% if brand.price_mln %}{{ t.from_before }}{{ brand.price_mln }} {{ t.mln }}{{ t.from_after }}{% else %}{{ t.on_request }}{% endif %}</span></span>
+        <i><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></i>
+      </span>
+    </a>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <nav class="h-quick" aria-label="{{ t.cars }}">
+    <div class="h-wrap">
+      <a href="#cars" data-reset><svg class="h-i" viewBox="0 0 24 24"><use href="#i-grid"/></svg>{{ t.all_cars }}{% if catalog.cars %}<b>{{ catalog.cars|length }}</b>{% endif %}</a>
+      <a href="#cars" data-dialog="filterDialog"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-filter"/></svg>{{ t.by_budget }}</a>
+      <a href="#cars" data-compare><svg class="h-i" viewBox="0 0 24 24"><use href="#i-compare"/></svg>{{ t.compare_models }}</a>
+      <a href="{% url 'test_drive' %}" data-track="test_drive_button"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-wheel"/></svg>{{ t.book_drive }}</a>
+    </div>
+  </nav>
+
+  {% if dealers %}
+  <section class="h-wrap h-dealers" id="salons">
+    <div class="h-head">
+      <h2>{{ t.salons_title }}</h2>
+      <a class="h-link h-link--pill" href="{% url 'dealers' %}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-map"/></svg>{{ t.addresses }}</a>
+    </div>
+    <div class="h-cities">
+      {% for dealer in dealers %}
+      <article>
+        <a class="h-place" href="{{ dealer.detail_url }}">
+          <span class="h-place__img">{% if dealer.photo %}<img src="{% thumb_url dealer.photo '840x630' %}" alt="{{ dealer.name }}" width="840" height="630" loading="lazy">
+          <span class="h-place__count"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-photos"/></svg>{{ dealer.photo_count }}<span class="h-sr"> {{ t.photos }}</span></span>{% endif %}</span>
+          <h3>{{ dealer.short_name }}</h3>
+        </a>
+        {% if dealer.hours %}<p>{{ dealer.hours }}</p>{% endif %}
+        <div class="h-place__links">
+          <a class="h-link" href="{{ dealer.detail_url }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-photos"/></svg>{{ t.see_salon }}</a>
+          {% if dealer.map_url %}<a class="h-link" href="{{ dealer.map_url }}" target="_blank" rel="noopener"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-pin"/></svg>{{ t.route }}</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if catalog.cars %}
+  <section class="h-wrap h-catalog" id="cars" data-visible="{{ catalog.visible }}">
+    <div class="h-head">
+      <h2><span class="h-long">{{ t.catalog_title }}</span><span class="h-short">{{ t.catalog_short }}</span></h2>
+      <div class="h-tools" hidden>
+        <button type="button" class="h-btn h-btn--line" data-dialog="filterDialog" id="filterButton" aria-label="{{ t.filters }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-filter"/></svg><span>{{ t.filters }}</span></button>
+        <button type="button" class="h-btn h-btn--line" data-compare><svg class="h-i" viewBox="0 0 24 24"><use href="#i-compare"/></svg><span>{{ t.compare }}</span></button>
+      </div>
+    </div>
+    <nav class="h-tabs" aria-label="{{ t.choose_brand }}">
+      <a href="{% url 'products' %}" data-brand="" aria-current="true">{{ t.all_brands }}</a>
+      {% for brand in catalog.brands %}<a href="{{ brand.url }}" data-brand="{{ brand.slug }}">{% if brand.icon %}<img src="{% brand_icon_url brand.icon %}" alt="{{ brand.name }}" loading="lazy">{% else %}{{ brand.name }}{% endif %}</a>{% endfor %}
+    </nav>
+    <div class="h-chips" id="filterChips" hidden></div>
+    <div class="h-chips h-chips--pair" id="pickChips" hidden><div></div><button type="button" class="h-btn h-btn--dark" data-compare>{{ t.compare }} (<span></span>)</button></div>
+    <div class="h-cars" id="carList">
+      {% for car in catalog.cars %}
+      <article class="h-car" data-slug="{{ car.slug }}" data-title="{{ car.title }}" data-brand="{{ car.brand }}" data-price="{{ car.price|default_if_none:''|stringformat:'s' }}" data-fuel="{{ car.fuel }}">
+        <div class="h-car__top"><span>{% if car.fuel %}<svg class="h-i" viewBox="0 0 24 24"><use href="#i-{{ car.fuel }}"/></svg>{{ car.fuel_label }}{% endif %}</span>
+          <button type="button" class="h-pick" aria-pressed="false" aria-label="{{ t.compare }}: {{ car.title }}" hidden><svg class="h-i" viewBox="0 0 24 24"><use href="#i-compare"/></svg></button></div>
+        <a class="h-car__link" href="{{ car.url }}">{% responsive_img car.image alt=car.alt sizes="(max-width: 610px) 80vw, (max-width: 980px) 42vw, 340px" %}
+          <h3>{{ car.title }}</h3>
+          <span class="h-car__price">{% if car.price %}{% if car.price_from %}{{ t.from_before }}{% endif %}{{ car.price_text }} {{ t.sum }}{% if car.price_from %}{{ t.from_after }}{% endif %}{% else %}{{ t.on_request }}{% endif %}</span></a>
+        <div class="h-car__actions">
+          <a class="h-btn h-btn--white" href="{% url 'contact' %}" data-callback data-car="{{ car.title }}" data-model="{{ car.slug }}" data-brand-slug="{{ car.brand }}">{{ t.ask }}</a>
+          <a class="h-link" href="{{ car.url }}" aria-label="{{ t.more }}: {{ car.title }}">{{ t.more }}</a>
+        </div>
+        {{ car.trims|json_script }}
+      </article>
+      {% endfor %}
+    </div>
+    <p class="h-empty" id="carEmpty" role="status" hidden>{{ t.nothing }} <button type="button" class="h-link" data-reset>{{ t.reset }}</button></p>
+    <button type="button" class="h-btn h-btn--line h-more" id="carMore" hidden>{{ t.show_all }} (<span></span>)<svg class="h-i" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+  </section>
+  {% endif %}
+
+  {% if news_list %}
+  <section class="h-wrap h-section">
+    <div class="h-head"><h2>{{ t.news_title }}</h2><a class="h-link h-link--pill" href="{% url 'news' %}">{{ t.all_news }}</a></div>
+    <div class="h-news">
+      {% for item in news_list %}
+      <a href="{% url 'news_detail' item.slug %}">{% responsive_img item.preview_image alt=item.title sizes="(max-width: 700px) 92vw, 400px" %}<h3>{{ item.title }}</h3><p>{{ item.desc|truncatechars:110 }}</p></a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if reviews %}
+  <section class="h-wrap h-section">
+    <div class="h-head"><h2>{{ t.reviews_title }}</h2></div>
+    <div class="h-news">
+      {% for item in reviews %}<blockquote><b>{{ item.name }}</b><span>{{ item.rating }}/5</span><p>{{ item.text|truncatechars:260 }}</p></blockquote>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% include 'main/includes/page_faq.html' %}
+
+  <section class="h-about" id="about">
+    <div class="h-wrap">
+      <div class="h-about__text">
+        <h2>{{ t.about_title }}</h2>
+        <p>{{ t.about }}</p>
+        <p>{{ t.about2 }}</p>
+        <div class="h-act">
+          {% if catalog.cars %}<a class="h-btn h-btn--dark" href="#cars" data-compare><svg class="h-i" viewBox="0 0 24 24"><use href="#i-compare"/></svg>{{ t.compare_models }}</a>{% endif %}
+          <a class="h-btn h-btn--line" href="{% url 'contact' %}" data-callback data-topic="{{ t.service }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-service"/></svg>{{ t.service }}</a>
+        </div>
+      </div>
+      {% if about_photo %}<picture><source media="(max-width: 700px)" srcset="{{ about_photo.src_m }}"><img src="{{ about_photo.src }}" alt="Autoliga" width="1500" height="998" loading="lazy"></picture>
+      {% else %}<picture><img src="{% static 'images/autoliga-960.webp' %}" alt="Autoliga" width="960" height="572" loading="lazy"></picture>{% endif %}
+    </div>
+  </section>
+</main>
+
+<footer class="h-footer" id="footer">
+  <div class="h-wrap">
+    <div class="h-footer__row">
+      <a class="h-logo" href="{% url 'home' %}"><img src="{% static 'images/logo/autoliga-logo.png' %}" alt="" width="36" height="36"><span>AUTOLIGA<small>{{ t.tagline }}</small></span></a>
+      <a class="h-footer__phone" href="tel:{{ SITE_CONTACTS.phone }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ SITE_CONTACTS.phone_display }}</a>
+      <a href="mailto:{{ SITE_CONTACTS.email }}">{{ SITE_CONTACTS.email }}</a>
+      <a href="https://t.me/avtoligauz" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://www.instagram.com/autoliga.uz/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://youtube.com/@autoligauz" target="_blank" rel="noopener">YouTube</a>
+    </div>
+    <p class="h-footer__notes">© {% now "Y" %} Autoliga. {{ t.rights }}. <a href="{% url 'products' %}">{{ t.all_cars }}</a> · <a href="{% url 'privacy' %}">{{ t.privacy }}</a> · <a href="{% url 'terms' %}">{{ t.terms }}</a></p>
+  </div>
+</footer>
+
+<div class="h-dock">
+  <a class="h-dock__side" href="tel:{{ SITE_CONTACTS.phone }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ t.call }}</a>
+  <a class="h-btn h-btn--orange" href="{% url 'contact' %}" data-callback>{{ t.call_me }}</a>
+  <a class="h-dock__side" href="{% url 'dealers' %}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-pin"/></svg>{{ t.dealers }}</a>
+</div>
+
+<dialog class="h-dialog" id="filterDialog" aria-labelledby="filterTitle">
+  <button type="button" class="h-dialog__close" data-close aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <h2 id="filterTitle">{{ t.filter_title }}</h2>
+  <form class="h-form" id="carFilters">
+    {% if catalog.budgets %}<label>{{ t.budget }}
+      <select name="budget"><option value="">{{ t.any_price }}</option>{% for b in catalog.budgets %}<option value="{{ b.value|stringformat:'d' }}">{{ t.up_to_before }}{{ b.mln }} {{ t.mln }}{{ t.up_to_after }}</option>{% endfor %}</select></label>{% endif %}
+    {% if catalog.fuels %}<label>{{ t.fuel }}
+      <select name="fuel"><option value="">{{ t.any_fuel }}</option>{% for f in catalog.fuels %}<option value="{{ f.key }}">{{ f.label }}</option>{% endfor %}</select></label>{% endif %}
+    <p class="h-form__legal">{{ t.budget_note }}</p>
+    <div class="h-act"><button type="button" class="h-btn h-btn--line" data-clear>{{ t.reset }}</button><button type="submit" class="h-btn h-btn--dark">{{ t.show }}</button></div>
+  </form>
+</dialog>
+
+<dialog class="h-dialog h-dialog--wide" id="compareDialog" aria-labelledby="compareTitle" data-sum="{{ t.sum }}" data-request="{{ t.on_request }}">
+  <button type="button" class="h-dialog__close" data-close aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <h2 id="compareTitle">{{ t.compare_title }}</h2>
+  <div class="h-compare">
+    {% for side in 'ab' %}
+    <div>
+      <select data-model aria-label="{{ t.model_field }} {{ forloop.counter }}">{% for car in catalog.cars %}<option value="{{ car.slug }}">{{ car.title }}</option>{% endfor %}</select>
+      <img alt="">
+      <select data-trim aria-label="{{ t.trim }} {{ forloop.counter }}"></select>
+      <strong></strong>
+      <p><span>{{ t.fuel }}</span><b></b></p>
+      <a class="h-btn h-btn--soft" href="{% url 'products' %}">{{ t.more }}</a>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="h-compare__diff" hidden>{{ t.difference }} <b></b></p>
+  <button type="button" class="h-btn h-btn--orange h-btn--full" data-both>{{ t.both }}</button>
+</dialog>
+
+<dialog class="h-dialog" id="callbackDialog" aria-labelledby="callbackTitle">
+  <button type="button" class="h-dialog__close" data-close aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <h2 id="callbackTitle">{{ t.callback }}</h2>
+  <form id="contactForm" class="h-form" data-ok="{{ t.ok }}" data-bad-phone="{{ t.bad_phone }}" data-error="{{ t.error }}" data-sending="{{ t.sending }}" novalidate>
+    {% csrf_token %}
+    <p class="h-form__car" hidden><b></b></p>
+    <label>{{ t.name }}<input type="text" name="name" autocomplete="name" maxlength="255" required></label>
+    <label>{{ t.phone }}<input type="tel" name="phone" autocomplete="tel" inputmode="tel" value="+998 " required></label>
+    <label>{{ t.region }}<select name="region" required><option value="" disabled selected>{{ t.choose_region }}</option>{% for value, label in regions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>{{ t.message }}<textarea name="message" rows="2" maxlength="1000"></textarea></label>
+    <button type="submit" class="h-btn h-btn--orange">{{ t.send }}</button>
+    <p class="h-form__status" role="status" aria-live="polite"></p>
+    <p class="h-form__legal">{{ t.agree }} <a href="{% url 'privacy' %}" target="_blank">{{ t.privacy }}</a></p>
+  </form>
+</dialog>
+<script src="{% static 'js/home.js' %}" defer></script>
+{% endblock content %}

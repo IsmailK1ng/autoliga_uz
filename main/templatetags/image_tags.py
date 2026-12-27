@@ -104,3 +104,15 @@ def brand_icon_url(file, width=240):
         return get_thumbnail(file, str(width), format='PNG', upscale=False).url
     except Exception:
         return file.url
+
+
+@register.simple_tag
+def thumb_url(file, geometry):
+    """A cropped JPEG copy (sorl), e.g. "720x510"; the original when it can't be made."""
+    if not file:
+        return ''
+    try:
+        from sorl.thumbnail import get_thumbnail
+        return get_thumbnail(file, geometry, crop='center', format='JPEG', quality=80).url
+    except Exception:
+        return file.url

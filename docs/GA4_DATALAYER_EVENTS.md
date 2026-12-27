@@ -22,9 +22,9 @@ Every key is always present (except `price_from` of `view_model`, see above). A 
 |---|---|---|---|---|---|
 | `#testDriveForm` | `/test-drive/` | `test_drive` | `test_drive` | the selected model's slugs | slug of the selected dealer |
 | `#faw-contact-form` ("Narxini bilish" modal) | `/products/<slug>/` | `price` | `product` | the current model | `""` |
-| `#contactForm` | home page `/` | `contact` | `home` | `""` | `""` |
+| `#contactForm` (callback dialog) | home page `/` | `contact` | `home` | the model whose card button opened the dialog, else `""` | `""` |
 | `#contactForm` | `/contact/` | `contact` | `contact` | `""` | `""` |
-| `#reviewForm` (review modal) | home page `/` | `review` | `home` | `""` | `""` |
+| `#reviewForm` (review modal) | old home page `index.html`, not rendered since the redesign | `review` | `home` | `""` | `""` |
 
 There are no other lead forms. The API has only `contact`, `test-drive` and `reviews` endpoints. A `dealer-applications` form does not exist in this codebase.
 
@@ -61,7 +61,8 @@ The header, footer and 404 links are counted as `test_drive_click` too. Use `pag
 | `main/views.py` | `product_detail` passes `price_from`, the lowest active trim price from `seo.min_trim_price`. |
 | `main/templates/main/test_drive.html` | The model options get `data-model` and `data-brand`, and the dealer options get `data-slug`. The form pushes `form_start` and `lead_submit`. |
 | `main/dealer_info.py` | `dealer_card()` returns `slug`. |
-| `main/templates/main/index.html` | The contact form (`contact`/`home`) and the review form (`review`/`home`) push `form_start` and `lead_submit`. |
+| `main/static/js/home.js` | The callback dialog of the redesigned home page (`contact`/`home`) pushes `form_start` and `lead_submit`; opening the dialog is not a `form_start`. |
+| `main/templates/main/index.html` | Old home page, kept for rollback. The contact form (`contact`/`home`) and the review form (`review`/`home`) push `form_start` and `lead_submit`. |
 | `main/templates/main/contact.html` | The contact form (`contact`/`contact`) pushes `form_start` and `lead_submit`. |
 | `main/templates/main/includes/hero_xl_body.html` | `data-track` on the price and test-drive links. |
 | `main/templates/main/includes/header.html`, `main/templates/main/includes/footer.html`, `templates/404.html` | `data-track="test_drive_button"` on the test-drive link. |

@@ -135,6 +135,10 @@
             </nav>
         </div>
 
+        {# the redesigned home page has one light theme and its own callback dialog (js/home.js) #}
+        {% if redesign %}
+        <a class="btn-mobile-icon" href="{% url 'contact' %}" data-callback aria-label="{{ t.callback }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+        {% else %}
         <button id="color-switcher" class="mxd-color-switcher" type="button" role="switch"
             aria-label="light/dark mode" aria-checked="true"></button>
 
@@ -143,6 +147,7 @@
             href="#faw-main-contact-form" target="_blank" aria-label="Перейти к форме связи">
             <i class="ph-bold ph-arrow-up-right"></i>
         </a>
+        {% endif %}
         {% endif %}
     </div>
 

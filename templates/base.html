@@ -81,6 +81,8 @@
         href="{% static 'images/logo/autoliga-logo.png' %}"
     >
 
+    {# the redesigned pages replace this block with their own font and stylesheet #}
+    {% block theme_css %}
     <!-- Fonts (task 11): one request instead of two @imports inside main_site.css; display=swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,6 +110,7 @@
         href="{% static 'css/site_main.css' %}"
     >
     <link rel="stylesheet" type="text/css" href="{% static 'css/site_menu.css' %}">
+    {% endblock theme_css %}
 
     {% block productcss %}
     {% endblock productcss %}
@@ -162,7 +165,7 @@
     </style>
 
     {% block inline_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/large_screens.css' %}">
+    {% block large_screens_css %}<link rel="stylesheet" href="{% static 'css/large_screens.css' %}">{% endblock %}
     {# Organization + BreadcrumbList (task 7); page-specific JSON-LD goes in structured_data #}
     {% site_jsonld %}{% page_faq_jsonld %}
     {% block structured_data %}

@@ -30,6 +30,7 @@ import logging
 import json
 from django.db.models import Prefetch, prefetch_related_objects
 from .dealer_info import dealer_card, group_by_region, map_embed_url
+from .home_page import TEXTS, home_catalog, home_dealers, home_photo, home_regions
 from .images import image_info
 from .language import object_languages
 from .redirects import find_redirect
@@ -98,87 +99,22 @@ def hero_xl_slides(lang):
 
 
 def index(request):
-    """Главная страница с динамическим слайдером"""
+    """Home page (redesign): brands, showrooms, catalogue with prices, callback form. Data: main/home_page.py"""
+    lang = getattr(request, 'LANGUAGE_CODE', None) or 'uz'
+    context = {
+        't': TEXTS.get(lang, TEXTS['uz']),
+        'catalog': {'brands': [], 'cars': [], 'budgets': [], 'fuels': [], 'visible': 0},
+        'regions': home_regions(lang),
+        'about_photo': home_photo('about'),
+    }
     try:
-        from django.utils.translation import get_language
-        current_lang = get_language()
-        
-        news_list = News.objects.filter(
-            is_active=True
-        ).select_related('author').order_by('-order', '-created_at')[:8]
-        
-        featured_products = Product.objects.filter(
-            is_active=True,
-            is_featured=True
-        ).order_by('-slider_order', '-created_at')[:10]
-        
-        productCategory = ProductCategory.objects.filter(
-            is_active=True
-        ).prefetch_related(
-            Prefetch(
-                'products',
-                queryset=Product.objects.filter(
-                    is_active=True
-                ).select_related('category'),  # category: image alt "{Brand} {Model}" without extra queries
-                to_attr='active_products'  #  cache'ga oladi
-            )
-        )
-
-
-
-
-
-        slider_data = []
-        for product in featured_products:
-            title = getattr(product, f'title_{current_lang}', None) or product.title
-            price = getattr(product, f'slider_price_{current_lang}', None) or product.slider_price or 'Narx so\'rang'
-            power = getattr(product, f'slider_power_{current_lang}', None) or product.slider_power or '—'
-            fuel = getattr(product, f'slider_fuel_consumption_{current_lang}', None) or product.slider_fuel_consumption or '—'
-            
-            slider_item = {
-                'year': product.slider_year,
-                'title': title,
-                'alt': product.image_alt,  # task 12: admin alt_text, else "{Brand} {Model}"
-                'price': price,
-                'power': power,
-                'mpg': fuel,
-                'image': None,
-                'link': f'/products/{product.slug}/',
-            }
-            
-            picture = product.slider_image or product.main_image
-            if picture:
-                # task 11: ~960px WebP copy when it exists; the original stays the fallback
-                info = image_info(picture)
-                slider_item['image'] = info['medium'] if info else picture.url
-                slider_item['fallback'] = picture.url
-            
-            slider_data.append(slider_item)
-        
-        # Менеджеры для секции "Наша команда"
-        team_managers = BranchManager.objects.filter(
-            is_active=True
-        ).select_related('dealer').order_by('order', 'id')
-
-        context = {
-            'news_list': news_list,
-            # rendered raw inside a <div>: escape <, > and & (JSON.parse restores them)
-            'slider_products': json.dumps(slider_data, ensure_ascii=False)
-                .replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'),
-            'featured_count': len(slider_data),
-            'productCategory': productCategory,
-            'team_managers': team_managers,
-            'hero_xl': hero_xl_slides(current_lang),  # desktop hero slider (>= 1200px), separate from slider_products
-        }
-        
-        return render(request, 'main/index.html', context)
-    
+        context['catalog'] = home_catalog(lang)
+        context['dealers'] = home_dealers(lang)
+        context['news_list'] = list(News.objects.filter(is_active=True).order_by('-order', '-created_at')[:3])
+        context['reviews'] = list(Review.objects.filter(status='approved').order_by('-created_at')[:3])
     except Exception as e:
         logger.error(f"Ошибка на главной странице: {str(e)}", exc_info=True)
-        return render(request, 'main/index.html', {'slider_products': '[]', 'news_list': []})
-
-
-
+    return render(request, 'main/home.html', context)
 
 
 def about(request):

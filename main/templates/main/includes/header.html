@@ -1,6 +1,6 @@
 {% load static seo_tags %}
 {% comment %}The one site header, the same on every page. Styles: css/site_shell.css, behaviour: js/site_shell.js.
-   >=1100px a white capsule with the menu inside; below it the capsule opens downwards into the menu.{% endcomment %}
+   A bar at the top of the page, a white capsule once scrolled. >=1100px the menu is inside; below it the capsule opens downwards into the menu.{% endcomment %}
 {% with page=request.resolver_match.url_name lang=LANGUAGE_CODE %}
 <header id="siteHeader" class="sh" data-lenis-prevent>
   <a class="sh__logo" href="{% url 'home' %}"><img src="{% static 'images/logo/autoliga-logo.png' %}" alt="" width="40" height="40"><span>Autoliga</span></a>

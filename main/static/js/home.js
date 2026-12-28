@@ -1,4 +1,4 @@
-/* Home page: catalogue filters, dialogs, callback form (main/templates/main/home.html). No libraries. */
+/* Home page and model page: dialogs, callback form, catalogue filters (home.html, product_detail.html). No libraries. */
 (function () {
   'use strict';
   var $ = function (s, root) { return (root || document).querySelector(s); };
@@ -173,7 +173,7 @@
   /* without <dialog> support the callback links simply open the contact page */
   var callback = $('#callbackDialog');
   if (!callback || !dialogs) return;
-  var form = $('#contactForm'), carLine = $('.h-form__car', form), status = $('.h-form__status', form);
+  var form = $('form', callback), carLine = $('.h-form__car', form), status = $('.h-form__status', form);
   var car = { title: '', model: '', brand: '' };
 
   openCallback = function (about) {
@@ -196,7 +196,7 @@
   /* ---------- callback form: same API and dataLayer events as the old home form ---------- */
   var phone = form.elements.phone, button = $('button[type=submit]', form), sending = false;
   var ctx = function () {
-    return { form_type: 'contact', car_model: car.model, car_brand: car.brand, dealer: '', page_type: 'home' };
+    return { form_type: form.dataset.formType, car_model: car.model, car_brand: car.brand, dealer: '', page_type: form.dataset.pageType };
   };
   function say(text, ok) { status.textContent = text; status.classList.toggle('is-ok', !!ok); }
   function digits() {

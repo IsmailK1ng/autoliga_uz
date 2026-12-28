@@ -31,6 +31,7 @@ import json
 from django.db.models import Prefetch, prefetch_related_objects
 from .dealer_info import dealer_card, group_by_region, map_embed_url
 from .home_page import TEXTS, home_catalog, home_dealers, home_photo, home_regions
+from .product_page import page_texts, product_page
 from .images import image_info
 from .language import object_languages
 from .redirects import find_redirect
@@ -143,7 +144,7 @@ def product_detail(request, product_id):
     product = get_object_or_404(
         Product.objects.select_related('category').prefetch_related(
     'card_specs__icon',
-    'parameters',
+    'parameters__category',
     'features__icon',
     'gallery',
     Prefetch(
@@ -160,14 +161,21 @@ def product_detail(request, product_id):
     related_products = Product.objects.filter(
         category=product.category,
         is_active=True
-    ).exclude(pk=product.pk).order_by('order')[:4]
+    ).exclude(pk=product.pk).select_related('category').prefetch_related(
+        'card_specs',
+        Prefetch('trims', queryset=ProductTrim.objects.filter(is_active=True), to_attr='active_trims'),
+    ).order_by('order')[:4]
+    lang = getattr(request, 'LANGUAGE_CODE', 'uz')
+    texts = page_texts(lang)
 
     # Title / description / H1 by the TZ patterns (main/seo.py)
     seo = product_seo(product, getattr(request, 'LANGUAGE_CODE', 'uz'))
 
     return render(request, 'main/product_detail.html', {
         'product': product,                      # ← SEO uchun asosiy
-        'related_products': related_products,    # ← internal linking
+        'car': product_page(product, related_products, texts),  # prices, specs, similar models (main/product_page.py)
+        't': texts,
+        'regions': home_regions(lang),
         'seo': seo,                              # ← title, description, h1
         # FAQ of the model (seo.FAQItem) in this language: visible block + FAQPage JSON-LD
         'product_faqs': seo_fallback.read(lambda: visible_faqs(product.faq_items.filter(is_active=True)), []),

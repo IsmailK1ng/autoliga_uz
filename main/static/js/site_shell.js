@@ -1,4 +1,4 @@
-/* Header of every page (main/includes/header.html): menu, models panel, language list. No libraries. */
+/* Header of every page (main/includes/header.html): menu, models panel, language list, bar -> capsule on scroll. No libraries. */
 (function () {
   'use strict';
   var header = document.getElementById('siteHeader');
@@ -15,7 +15,12 @@
     set(burger, open);
     root.classList.toggle('sh-open', open);
     if (open) { set(lang, false); sheet.scrollTop = 0; }
+    dock();
   }
+  /* a bar at the very top of the page, the floating capsule below it and while the phone menu is open */
+  function dock() { header.classList.toggle('is-float', window.scrollY > 8 || isOpen(burger)); }
+  window.addEventListener('scroll', dock, { passive: true });
+  dock();
   function closeAll() { setMenu(false); set(lang, false); if (desktop.matches) set(models, false); }
 
   burger.addEventListener('click', function () { setMenu(!isOpen(burger)); });

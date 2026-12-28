@@ -1,6 +1,6 @@
 {% load image_tags %}
 {% load static seo_tags %}
-{% load thumbnail l10n %}
+{% load l10n %}
 <!DOCTYPE html>
 <html dir="ltr" lang="{{ LANGUAGE_CODE|default:'uz' }}" color-scheme="light">
 <head>
@@ -51,989 +51,125 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{% static 'images/logo/autoliga-logo.png' %}">
     <link rel="apple-touch-icon" href="{% static 'images/logo/autoliga-logo.png' %}">
-    <!-- CSS — MAVJUD FAYLLAR -->
-    <!-- Fonts (task 11): one request instead of two @imports inside main_site.css; display=swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&family=Manrope:wght@500..800&display=swap">
-    <link rel="preload" href="{% static 'fonts/Phosphor/Phosphor.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" type="text/css" href="{% static 'css/loaders/loader.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/plugins.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/main_site.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/faw_main-models.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/site_main.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/site_shell.css' %}">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/more_info.css' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/site_shell.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/product.css' %}">
     <script src="{% static 'js/utm-tracker.js' %}" defer></script>
-    <style>
-        .page-loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.95);
-            display: flex;
-            justify-content: center;
-            z-index: 9999;
-        }
-        .page-loader .loader {
-            font-size: 24px;
-            color: #333;
-            font-weight: 600;
-        }
-        .error-page {
-            min-height: 60vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .error-content {
-            text-align: center;
-            padding: 40px;
-        }
-        .error-content h1 {
-            font-size: 48px;
-            margin-bottom: 20px;
-        }
-        .error-content p {
-            font-size: 20px;
-            margin-bottom: 30px;
-            color: #666;
-        }
-        
-/* AUTOLIGA — 5-vazifa: Product Detail dizayn */
-
-.models_title {
-    font-size: clamp(34px, 4.5vw, 68px) !important;
-    line-height: 1.1 !important;
-    overflow-wrap: break-word;
-}
-
-.product-trims .grid-container {
-    width: 100%;
-    max-width: 1440px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 24px;
-    padding-right: 24px;
-}
-
-.product-trims h2 {
-    font-size: clamp(26px, 3vw, 42px) !important;
-    line-height: 1.2;
-}
-
-.product-trims table {
-    font-size: 15px;
-}
-
-.faw-modal__form .faw-form__textarea {
-    min-height: 110px !important;
-    height: 120px !important;
-    max-height: 220px;
-    resize: vertical;
-}
-
-@media (max-width: 767px) {
-    .models_title {
-        font-size: clamp(30px, 8vw, 44px) !important;
-    }
-
-    .product-trims .grid-container {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-
-    .product-trims table {
-        font-size: 13px;
-    }
-}
-
-/* "O'xshash modellar": the bare .grid-container has no padding on this page; same padding as
-   .mxd-container.grid-container, and one image box for every card (photos of any shape fit whole) */
-.related-models .grid-container {
-    padding: 0 1.5rem;
-}
-
-@media only screen and (min-width: 768px) {
-    .related-models .grid-container {
-        padding: 0 4.5rem;
-    }
-}
-
-@media only screen and (min-width: 1600px) {
-    .related-models .grid-container {
-        padding: 0 7.5rem;
-    }
-}
-
-.related-models__img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: contain;
-    padding: 16px;
-    box-sizing: border-box;
-}
-
-    </style>
-    <link rel="stylesheet" href="{% static 'css/large_screens.css' %}">
 </head>
 <body>
+{% comment %}Model page in the style of the home page. Data and texts: main/product_page.py. Styles: css/home.css (shared
+parts, h-) and css/product.css (p-). Scripts: js/home.js (price form), js/product.js (photo viewer).{% endcomment %}
 {% include 'main/includes/gtm_body.html' %}
-<!-- AUTOLIGA — sayt menyusi -->
+{% include 'main/includes/home_icons.html' %}
 {% include 'main/includes/header.html' %}
-<!-- AUTOLIGA — avtomobil sahifasi -->
-<main id="mxd-page-content" class="mxd-page-content" data-product-ssr="true">
-    <!-- Секция героя -->
-    <div class="mxd-section">
-        <div class="mxd-hero-06">
-            <div class="mxd-hero-06__wrap loading-wrap">
-                <div class="mxd-hero-06__top">
-                    <div class="mxd-hero-06__content">
-                        <div class="mxd-hero-06__data">
-                            <div class="mxd-hero-06__headline">
-                                <div class="hero-06-headline__descr">
-                                    <div class="row g-0 more_info-block">
-                                        <div class="col-12 col-xl-12 mxd-grid-item no-margin">
-                                            <div class="mxd-section-models__title">
-                                                <h1 class="models_title">
-                                                    {{ seo.h1 }}
-                                                </h1>
-                                                <ul class="more_info-link">
-                                                    <li>
-                                                        <a href="#parametrs">
-                                                            {% if LANGUAGE_CODE == 'ru' %}
-                                                            Параметры
-                                                            {% else %}
-                                                            {% if LANGUAGE_CODE == 'en' %}
-                                                            Parameters
-                                                            {% else %}
-                                                            Parametrlar
-                                                            {% endif %}
-                                                            {% endif %}
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="#gallery">
-                                                            {% if LANGUAGE_CODE == 'ru' %}
-                                                            Галерея
-                                                            {% else %}
-                                                            {% if LANGUAGE_CODE == 'en' %}
-                                                            Gallery
-                                                            {% else %}
-                                                            Galereya
-                                                            {% endif %}
-                                                            {% endif %}
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mxd-hero-06__car">
-                            <div class="col-12 col-xl-8 mxd-grid-item no-margin">
-                                <div class="mxd-section-title__hrdescr">
-                                    <span class="hero-05-title__row loading__item star_icon-block">
-                                        <!-- <em class="hero-05-title__item title-item-image">
-                                            <svg class="mxd-pulse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
-                                                <path d="M19.6,9.6h-3.9c-.4,0-1.8-.2-1.8-.2-.6,0-1.1-.2-1.6-.6-.5-.3-.9-.8-1.2-1.2-.3-.4-.4-.9-.5-1.4,0,0,0-1.1-.2-1.5V.4c0-.2-.2-.4-.4-.4s-.4.2-.4.4v4.4c0,.4-.2,1.5-.2,1.5,0,.5-.2,1-.5,1.4-.3.5-.7.9-1.2,1.2s-1,.5-1.6.6c0,0,0,1.3.2,1.7v4.1c0,.2.2.4.4.4s.4-.2.4-.4v-4.1c0-.4.2-1.7.2-1.7,0-.6.2-1.1.6-1.6.3-.4.7-.8,1.1-1.1.5-.3,1-.5,1.6-.6,0,0,1.3,0,1.8-.2h3.9c.2,0,.4-.2.4-.4s-.2-.4-.4-.4Z"></path>
-                                            </svg>
-                                        </em> -->
-                                        <em class="hero-05-title__item" style="font-size:25px;max-width:400px;">
-                                            {% if LANGUAGE_CODE == 'ru' %}Официальные автомобили и сервис AUTOLIGA
-                                            {% elif LANGUAGE_CODE == 'en' %}Official vehicles and AUTOLIGA service
-                                            {% else %}AUTOLIGA — rasmiy avtosalonlar va servislar tarmog‘i{% endif %}
-                                        </em>
-                                    </span>
-                                    <div class="product-price" style="margin:24px 0 8px;">
-                                        <span style="display:block;margin-bottom:6px;">
-                                            {% if LANGUAGE_CODE == 'ru' %}Цена
-                                            {% elif LANGUAGE_CODE == 'en' %}Price
-                                            {% else %}Narxi{% endif %}
-                                        </span>
-                                        <strong style="display:block;font-size:clamp(24px,3vw,40px);line-height:1.2;">
-                                            {% if product.slider_price %}
-                                                {{ product.slider_price }}
-                                            {% else %}
-                                                {% if LANGUAGE_CODE == 'ru' %}По запросу
-                                                {% elif LANGUAGE_CODE == 'en' %}On request
-                                                {% else %}So‘rov asosida{% endif %}
-                                            {% endif %}
-                                        </strong>
-                                    </div>
-                                    <a class="btn btn-anim btn-default btn-mobile-icon btn-outline slide-right-up mt-3"
-                                       href="#faw-main-contact-modal" aria-label="Narxini bilish"
-                                       data-track="price_button" data-model="{{ product.slug }}">
-                                        <span class="btn-caption">
-                                            {% if LANGUAGE_CODE == 'ru' %}Узнать цену
-                                            {% elif LANGUAGE_CODE == 'en' %}Get a Quote
-                                            {% else %}Narxini bilish{% endif %}
-                                        </span>
-                                        <i class="ph-bold ph-arrow-up-right"></i>
-                                    </a>
-                                </div>
-                            </div>
-                            
-<div class="car-img_block">
-    {% if product.main_image %}
-        {% thumbnail product.main_image "480x480" as car_480 %}
-        {% thumbnail product.main_image "960x960" as car_960 %}
-        {% thumbnail product.main_image "1600x1600" as car_1600 %}
 
-        {% localize off %}
-        {% webp_srcset product.main_image as hero_webp %}
-        {% if hero_webp %}<picture style="display:contents"><source type="image/webp" srcset="{{ hero_webp }}" sizes="(max-width: 768px) 100vw, 50vw">{% endif %}
-        <img id="main-car-image"
-             class="mxd-hero-06__car-image"
-             src="{{ car_960.url }}"
-             srcset="{{ car_480.url }} {{ car_480.width }}w,
-                     {{ car_960.url }} {{ car_960.width }}w,
-                     {{ car_1600.url }} {{ car_1600.width }}w"
-             sizes="(max-width: 768px) 100vw, 50vw"
-             width="{{ car_960.width }}"
-             height="{{ car_960.height }}"
-             alt="{{ product.image_alt }}"
-             data-default-src="{% static 'images/noobject.avif' %}"
-             fetchpriority="high"
-             decoding="async"
-             onload="this.classList.add('loaded')"
-             onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.defaultSrc;this.classList.add('loaded')">
-        {% if hero_webp %}</picture>{% endif %}
+<main>
+  <div class="h-wrap p-top">
+    <nav class="p-crumbs" aria-label="{{ t.crumbs }}">
+      <a href="{% url 'home' %}">{{ t.home }}</a>
+      {% if product.category %}<a href="{% url 'brand' product.category.slug %}">{{ product.category.name }}</a>{% endif %}
+      <span aria-current="page">{{ product.title }}</span>
+    </nav>
 
-        {% endlocalize %}
-        {% endthumbnail %}
-        {% endthumbnail %}
-        {% endthumbnail %}
-    {% else %}
-        <img id="main-car-image"
-             class="mxd-hero-06__car-image"
-             src="{% static 'images/noobject.avif' %}"
-             alt="{{ product.image_alt }}"
-             fetchpriority="high"
-             decoding="async">
-    {% endif %}
-</div>
-
-                            <div class="car-img_block-info">
-                                <div class="car-specs-grid">
-                                    {% for feature in product.features.all|slice:":8" %}
-                                        <div class="car-spec-item">
-                                            {% if feature.icon and feature.icon.icon %}
-                                                <img src="{{ feature.icon.icon.url }}"
-                                                     class="car-spec-icon"
-                                                     alt="">
-                                            {% endif %}
-                                            <div class="car-spec-content">
-                                                <div class="car-spec-label">{{ feature.name }}</div>
-                                            </div>
-                                        </div>
-                                    {% empty %}
-                                        <p style="grid-column:1/-1;text-align:center;padding:20px;color:#888;">
-                                            {% if LANGUAGE_CODE == 'ru' %}Характеристики пока не добавлены
-                                            {% elif LANGUAGE_CODE == 'en' %}Specifications have not been added yet
-                                            {% else %}Xususiyatlar hali qo‘shilmagan{% endif %}
-                                        </p>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section class="p-hero">
+      <div class="p-hero__text">
+        <h1>{{ seo.h1 }}</h1>
+        <p class="p-price">{% if car.price %}<span>{{ t.price }}</span><strong>{{ car.price }}</strong>{% else %}<strong>{{ t.on_request }}</strong>{% endif %}
+          {% if car.offers %}<small>{{ t.trim }}: {% for offer in car.offers %}{{ offer.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>{% endif %}</p>
+        <div class="h-act">
+          <a class="h-btn h-btn--orange" href="{% url 'contact' %}" data-callback data-car="{{ product.title }}" data-brand-slug="{{ product.category.slug|default:'' }}" data-track="price_button" data-model="{{ product.slug }}">{{ t.get_price }}</a>
+          <a class="h-btn h-btn--line" href="{% url 'test_drive' %}?model={{ product.slug|urlencode }}" data-track="test_drive_button" data-model="{{ product.slug }}">{{ t.book_drive }}</a>
         </div>
-    </div>
-    {% if product.active_trims %}
-    <section class="mxd-section padding-blog product-trims" id="narxlar">
-        <div class="grid-container">
-            <h2 style="margin-bottom:24px;">
-                {% if LANGUAGE_CODE == 'ru' %}Комплектации и цены
-                {% elif LANGUAGE_CODE == 'en' %}Trims and prices
-                {% else %}Komplektatsiyalar va narxlar{% endif %}
-            </h2>
-            <div style="width:100%;overflow-x:auto;">
-                <table style="width:100%;min-width:720px;border-collapse:collapse;">
-                    <caption style="text-align:left;padding:12px 0;">
-                        {% if LANGUAGE_CODE == 'ru' %}Комплектации и цены {{ product.display_name }}
-                        {% elif LANGUAGE_CODE == 'en' %}{{ product.display_name }} trims and prices
-                        {% else %}{{ product.display_name }} komplektatsiyalari va narxlari{% endif %}
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th scope="col" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Характеристика
-                                {% elif LANGUAGE_CODE == 'en' %}Specification
-                                {% else %}Xususiyat{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <th scope="col" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                    {{ trim.name }}
-                                </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Цена
-                                {% elif LANGUAGE_CODE == 'en' %}Price
-                                {% else %}Narxi{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {% if trim.price %}
-                                        {{ trim.formatted_price|default:trim.price }} UZS
-                                    {% else %}
-                                        {% if LANGUAGE_CODE == 'ru' %}По запросу
-                                        {% elif LANGUAGE_CODE == 'en' %}On request
-                                        {% else %}So‘rov asosida{% endif %}
-                                    {% endif %}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Двигатель
-                                {% elif LANGUAGE_CODE == 'en' %}Engine
-                                {% else %}Dvigatel{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {{ trim.engine|default:"—" }}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Мощность
-                                {% elif LANGUAGE_CODE == 'en' %}Power
-                                {% else %}Quvvat{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {{ trim.power|default:"—" }}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Коробка передач
-                                {% elif LANGUAGE_CODE == 'en' %}Transmission
-                                {% else %}Transmissiya{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {{ trim.transmission|default:"—" }}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Расход топлива
-                                {% elif LANGUAGE_CODE == 'en' %}Fuel consumption
-                                {% else %}Yoqilg‘i sarfi{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {{ trim.fuel_consumption|default:"—" }}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                        <tr>
-                            <th scope="row" style="padding:14px;border:1px solid #d9d9d9;text-align:left;">
-                                {% if LANGUAGE_CODE == 'ru' %}Габариты
-                                {% elif LANGUAGE_CODE == 'en' %}Dimensions
-                                {% else %}Gabaritlar{% endif %}
-                            </th>
-                            {% for trim in product.active_trims %}
-                                <td style="padding:14px;border:1px solid #d9d9d9;">
-                                    {{ trim.dimensions|default:"—" }}
-                                </td>
-                            {% endfor %}
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+      </div>
+      <div class="p-hero__car">{% if product.main_image %}{% responsive_img product.main_image alt=product.image_alt sizes="(max-width: 900px) 92vw, 56vw" loading="eager" fetchpriority="high" %}{% else %}<img src="{% static 'images/noobject.avif' %}" alt="{{ product.image_alt }}">{% endif %}</div>
     </section>
+
+    {% if car.facts %}
+    <ul class="p-facts">
+      {% for fact in car.facts %}<li>{% if fact.icon %}<img src="{{ fact.icon.url }}" alt="" width="30" height="30">{% endif %}<span>{% if fact.label %}<small>{{ fact.label }}</small>{% endif %}{{ fact.text }}</span></li>{% endfor %}
+    </ul>
     {% endif %}
-    <!-- Секция параметров -->
-    <div class="mxd-section padding-blog">
-        <div class="grid-container">
-            <!-- Хлебные крошки -->
-            <div class="mxd-block">
-                <div class="mxd-section-more_info pre-grid">
-                    <div class="mxd-section-more_info__inner animate-card-3">
-                        <div class="mxd-grid-item">
-                            <div class="section-more_info">
-                                <div aria-label="breadcrumb">
-                                    <ol class="breadcrumb-ol">
-                                        <li>
-                                            <a href="{% url 'home' %}">
-                                                {% if LANGUAGE_CODE == 'ru' %}Главная
-                                                {% elif LANGUAGE_CODE == 'en' %}Home
-                                                {% else %}Bosh sahifa{% endif %}
-                                            </a>
-                                        </li>
-                                        {% if product.category %}
-                                            <li>
-                                                <a href="{% url 'brand' product.category.slug %}">
-                                                    {{ product.category.name }}
-                                                </a>
-                                            </li>
-                                        {% endif %}
-                                        <li class="active">
-                                            <a href="{{ product.get_absolute_url }}">{{ product.title }}</a>
-                                        </li>
-                                    </ol>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Параметры (accordion) -->
-            <div class="mxd-block" id="parametrs">
-                <div class="mxd-blog-preview">
-                    <div class="container-fluid p-0">
-                        <div class="g-0 card_block">
-                            <div class="acardeon-cards_container">
-                                <h2 class="acardeon-cards_title">
-                                    {% if LANGUAGE_CODE == 'ru' %}Параметры
-                                    {% elif LANGUAGE_CODE == 'en' %}Parameters
-                                    {% else %}Parametrlar{% endif %}
-                                </h2>
-                                {% regroup product.parameters.all by category as parameter_groups %}
-                                <div class="acardeon-cards_block">
-                                    {% for group in parameter_groups %}
-                                        <div class="acardeon-card">
-                                            <input type="checkbox"
-                                                   id="accordion-{{ forloop.counter0 }}"
-                                                   class="accordion-checkbox"
-                                                   {% if forloop.first %}checked{% endif %}>
-                                            <label for="accordion-{{ forloop.counter0 }}"
-                                                   class="acardeon-card__header">
-                                                <h3 class="acardeon-card__title">
-                                                    {% if group.grouper %}
-                                                        {{ group.grouper.name }}
-                                                    {% else %}
-                                                        {% if LANGUAGE_CODE == 'ru' %}Другие параметры
-                                                        {% elif LANGUAGE_CODE == 'en' %}Other specifications
-                                                        {% else %}Boshqa parametrlar{% endif %}
-                                                    {% endif %}
-                                                </h3>
-                                                <span class="acardeon-card__icon"></span>
-                                            </label>
-                                            <div class="acardeon-card__content">
-                                                <ul class="specs-list custom-marker">
-                                                    {% for parameter in group.list %}
-                                                        <li class="specs-list__item">{{ parameter.text }}</li>
-                                                    {% endfor %}
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    {% empty %}
-                                        <p style="padding:20px;text-align:center;color:#888;">
-                                            {% if LANGUAGE_CODE == 'ru' %}Параметры пока не добавлены
-                                            {% elif LANGUAGE_CODE == 'en' %}Specifications have not been added yet
-                                            {% else %}Parametrlar hali qo‘shilmagan{% endif %}
-                                        </p>
-                                    {% endfor %}
-                                </div>
-                                {% if product.slider_power or product.slider_fuel_consumption or product.slider_year %}
-                                <div style="overflow-x:auto;margin-top:24px;">
-                                    <table style="width:100%;border-collapse:collapse;">
-                                        <caption style="text-align:left;padding:12px 0;">
-                                            {% if LANGUAGE_CODE == 'ru' %}Основные технические характеристики
-                                            {% elif LANGUAGE_CODE == 'en' %}Key specifications
-                                            {% else %}Asosiy texnik xususiyatlar{% endif %}
-                                        </caption>
-                                        <tbody>
-                                            {% if product.slider_power %}
-                                            <tr>
-                                                <th scope="row" style="padding:12px;border:1px solid #ddd;text-align:left;">
-                                                    {% if LANGUAGE_CODE == 'ru' %}Мощность{% elif LANGUAGE_CODE == 'en' %}Power{% else %}Quvvat{% endif %}
-                                                </th>
-                                                <td style="padding:12px;border:1px solid #ddd;">{{ product.slider_power }}</td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if product.slider_fuel_consumption %}
-                                            <tr>
-                                                <th scope="row" style="padding:12px;border:1px solid #ddd;text-align:left;">
-                                                    {% if LANGUAGE_CODE == 'ru' %}Расход топлива{% elif LANGUAGE_CODE == 'en' %}Fuel consumption{% else %}Yoqilg‘i sarfi{% endif %}
-                                                </th>
-                                                <td style="padding:12px;border:1px solid #ddd;">{{ product.slider_fuel_consumption }}</td>
-                                            </tr>
-                                            {% endif %}
-                                            {% if product.slider_year %}
-                                            <tr>
-                                                <th scope="row" style="padding:12px;border:1px solid #ddd;text-align:left;">
-                                                    {% if LANGUAGE_CODE == 'ru' %}Год{% elif LANGUAGE_CODE == 'en' %}Year{% else %}Yil{% endif %}
-                                                </th>
-                                                <td style="padding:12px;border:1px solid #ddd;">{{ product.slider_year }}</td>
-                                            </tr>
-                                            {% endif %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Галерея -->
-        <div class="mxd-section padding-pre-grid section-galery" id="gallery">
-            <div class="grid-container">
-                <div class="mxd-block">
-                    <h2 class="reveal-type" style="text-align:center;">
-                        {% if LANGUAGE_CODE == 'ru' %}Галерея
-                        {% elif LANGUAGE_CODE == 'en' %}Gallery
-                        {% else %}Galereya{% endif %}
-                    </h2>
-                    <div class="mxd-demo-swiper mxd-grid-item" data-custom-init="true"
-                         style="min-height:420px;">
-                        <div class="swiper-wrapper">
-                            {% for gallery_image in product.gallery.all %}
-                                {% if gallery_image.image %}
-                                <div class="swiper-slide mxd-demo-swiper__slide">
-                                    <div class="slide-content">
-                                        <div class="slide-image">
-                                            {% gallery_alt gallery_image product forloop.counter as gallery_alt_text %}
-                                            {% responsive_img gallery_image.image alt=gallery_alt_text sizes="(max-width: 768px) 92vw, 50vw" data_full=gallery_image.image.url %}
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endif %}
-                            {% empty %}
-                                {% if product.main_image %}
-                                <div class="swiper-slide mxd-demo-swiper__slide">
-                                    <div class="slide-content">
-                                        <div class="slide-image">
-                                            {% responsive_img product.main_image alt=product.image_alt sizes="(max-width: 768px) 92vw, 50vw" data_full=product.main_image.url %}
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                        <!-- Кнопки навигации -->
-                        <div class="swiper-button-prev mxd-slider-btn mxd-slider-btn-round-prev v2">
-                            <button type="button" class="btn btn-round btn-round-small btn-outline slide-left anim-no-delay" aria-label="Oldingi rasm">
-                                <i class="ph ph-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="swiper-button-next mxd-slider-btn mxd-slider-btn-round-next v2">
-                            <button type="button" class="btn btn-round btn-round-small btn-outline slide-right anim-no-delay" aria-label="Keyingi rasm">
-                                <i class="ph ph-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  </div>
+
+  {% if car.offers %}
+  <section class="h-wrap p-section" id="narxlar">
+    <h2>{{ t.trims_title }}</h2>
+    <div class="p-table" tabindex="0" role="region" aria-label="{{ t.trims_title }}">
+      <table style="--trims:{{ car.offers|length }}">
+        <thead><tr><th scope="col"><span class="h-sr">{{ t.spec }}</span></th>{% for offer in car.offers %}<th scope="col">{{ offer.name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          <tr class="p-table__price"><th scope="row">{{ t.price }}</th>{% for offer in car.offers %}<td>{{ offer.price }}</td>{% endfor %}</tr>
+          {% for row in car.trim_rows %}<tr><th scope="row">{{ row.label }}</th>{% for value in row.values %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
     </div>
-    {% include 'main/includes/page_faq.html' %}<!-- O‘xshash modellar va test-drayv -->
-    <section class="mxd-section padding-blog related-models">
-        <div class="grid-container">
-            {% if related_products %}
-                <h2>
-                    {% if LANGUAGE_CODE == 'ru' %}Похожие модели
-                    {% elif LANGUAGE_CODE == 'en' %}Similar models
-                    {% else %}O‘xshash modellar{% endif %}
-                </h2>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:24px;">
-                    {% for related_product in related_products|slice:":5" %}
-                        <article style="border:1px solid #ddd;border-radius:16px;overflow:hidden;">
-                            <a href="{{ related_product.get_absolute_url }}"
-                               style="display:block;color:inherit;text-decoration:none;">
-                                {% if related_product.card_image %}
-                                    {% responsive_img related_product.card_image alt=related_product.image_alt sizes="(max-width: 768px) 92vw, 320px" class_="related-models__img" %}
-                                {% elif related_product.main_image %}
-                                    {% responsive_img related_product.main_image alt=related_product.image_alt sizes="(max-width: 768px) 92vw, 320px" class_="related-models__img" %}
-                                {% endif %}
-                                <div style="padding:18px;">
-                                    <h3>{{ related_product.title }}</h3>
-                                    {% if related_product.slider_price %}
-                                        <p>{{ related_product.slider_price }}</p>
-                                    {% endif %}
-                                </div>
-                            </a>
-                        </article>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            <div style="margin-top:32px;">
-                <a class="btn btn-anim btn-default btn-outline slide-right-up"
-                   href="{% url 'test_drive' %}?model={{ product.slug|urlencode }}"
-                   data-track="test_drive_button" data-model="{{ product.slug }}">
-                    <span class="btn-caption">
-                        {% if LANGUAGE_CODE == 'ru' %}Записаться на тест-драйв
-                        {% elif LANGUAGE_CODE == 'en' %}Book a test drive
-                        {% else %}Test-drayvga yozilish{% endif %}
-                    </span>
-                    <i class="ph-bold ph-arrow-up-right"></i>
-                </a>
-            </div>
-        </div>
-    </section>
+  </section>
+  {% endif %}
+
+  {% if car.spec_groups %}
+  <section class="h-wrap p-section p-specs" id="parametrs">
+    <h2>{{ t.params }}</h2>
+    <div>
+      {% for group in car.spec_groups %}
+      <details{% if forloop.first %} open{% endif %}>
+        <summary><h3>{{ group.name }}</h3><svg class="h-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <ul>{% for spec in group.specs %}<li>{% if spec.label %}<span>{{ spec.label }}</span><b>{{ spec.value }}</b>{% else %}{{ spec.value }}{% endif %}</li>{% endfor %}</ul>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if car.gallery %}
+  <section class="h-wrap p-section" id="gallery">
+    <h2>{{ t.gallery }}</h2>
+    <div class="p-gallery">
+      {% for photo in car.gallery %}{% gallery_alt photo product forloop.counter as photo_alt %}
+      <a href="{{ photo.image.url }}" data-photo>{% responsive_img photo.image alt=photo_alt sizes="(max-width: 760px) 46vw, 31vw" %}</a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% include 'main/includes/page_faq.html' %}
+
+  {% if car.related %}
+  <section class="h-wrap p-section">
+    <h2>{{ t.similar }}</h2>
+    <div class="h-cars p-related">
+      {% for item in car.related %}
+      <article class="h-car">
+        <div class="h-car__top"><span>{% if item.fuel %}<svg class="h-i" viewBox="0 0 24 24"><use href="#i-{{ item.fuel }}"/></svg>{{ item.fuel_label }}{% endif %}</span></div>
+        <a class="h-car__link" href="{{ item.url }}">{% responsive_img item.image alt=item.alt sizes="(max-width: 610px) 80vw, (max-width: 980px) 42vw, 340px" %}
+          <h3>{{ item.title }}</h3>
+          <span class="h-car__price">{{ item.price|default:t.on_request }}</span></a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 </main>
-<!-- Футер -->
 {% include 'main/includes/footer.html' %}
-<!-- Кнопка «вверх» -->
-<a href="#mxd-page-content" id="to-top" class="btn btn-to-top slide-up anim-no-delay">
-    <i class="ph ph-arrow-up"></i>
-</a>
-<!-- AUTOLIGA — avtomobil haqida murojaat -->
-<div id="faw-modal" class="faw-modal" role="dialog" aria-modal="true" aria-labelledby="faw-modal-title">
-    <div class="faw-modal__overlay"></div>
-    <div class="faw-modal__content">
-        <button class="faw-modal__close" aria-label="Yopish">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </button>
-        <div class="faw-modal__header">
-            <h2 class="faw-modal__title" id="faw-modal-title">
-                {% if LANGUAGE_CODE == 'ru' %}Консультация по автомобилю
-                {% elif LANGUAGE_CODE == 'en' %}Car consultation
-                {% else %}Avtomobil bo‘yicha maslahat{% endif %}
-            </h2>
-            <p class="faw-modal__subtitle">
-                {% if LANGUAGE_CODE == 'ru' %}Оставьте свои контакты — специалист AUTOLIGA ответит на вопросы по выбранному автомобилю.
-                {% elif LANGUAGE_CODE == 'en' %}Leave your contact details and an AUTOLIGA specialist will answer questions about your chosen car.
-                {% else %}Ma’lumotlaringizni qoldiring. AUTOLIGA mutaxassisi tanlagan avtomobilingiz bo‘yicha savollaringizga javob beradi.{% endif %}
-            </p>
-        </div>
-        <form class="faw-modal__form" id="faw-contact-form" data-car-model="{{ product.slug }}" data-car-brand="{{ product.category.slug|default:'' }}">
-            {% csrf_token %}
-            <input type="hidden" name="project_name" value="autoliga.uz">
-            <input type="hidden" name="admin_email" value="{{ SITE_CONTACTS.email }}">
-            <input type="hidden" name="form_subject" value="AUTOLIGA — avtomobil bo‘yicha murojaat">
-            <input type="hidden" name="product" id="product-field" value="{{ product.title }}">
-            <div class="faw-form__group">
-                <input type="text" name="Name" class="faw-form__input" placeholder="Ismingiz*" required>
-            </div>
-            <div class="faw-form__group">
-                <select name="Region" class="faw-form__select" required>
-                    <option value="" disabled selected>
-                        {% if LANGUAGE_CODE == 'ru' %}Выберите регион*
-                        {% elif LANGUAGE_CODE == 'en' %}Select Region*
-                        {% else %}Viloyatni tanlang*{% endif %}
-                    </option>
-                    <option value="Toshkent shahri">
-                        {% if LANGUAGE_CODE == 'ru' %}г. Ташкент
-                        {% elif LANGUAGE_CODE == 'en' %}Tashkent City
-                        {% else %}Toshkent shahri{% endif %}
-                    </option>
-                    <option value="Andijon viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Андижанская область
-                        {% elif LANGUAGE_CODE == 'en' %}Andijan Region
-                        {% else %}Andijon viloyati{% endif %}
-                    </option>
-                    <option value="Buxoro viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Бухарская область
-                        {% elif LANGUAGE_CODE == 'en' %}Bukhara Region
-                        {% else %}Buxoro viloyati{% endif %}
-                    </option>
-                    <option value="Fargʻona viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Ферганская область
-                        {% elif LANGUAGE_CODE == 'en' %}Fergana Region
-                        {% else %}Fargʻona viloyati{% endif %}
-                    </option>
-                    <option value="Jizzax viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Джизакская область
-                        {% elif LANGUAGE_CODE == 'en' %}Jizzakh Region
-                        {% else %}Jizzax viloyati{% endif %}
-                    </option>
-                    <option value="Xorazm viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Хорезмская область
-                        {% elif LANGUAGE_CODE == 'en' %}Khorezm Region
-                        {% else %}Xorazm viloyati{% endif %}
-                    </option>
-                    <option value="Namangan viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Наманганская область
-                        {% elif LANGUAGE_CODE == 'en' %}Namangan Region
-                        {% else %}Namangan viloyati{% endif %}
-                    </option>
-                    <option value="Navoiy viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Навоийская область
-                        {% elif LANGUAGE_CODE == 'en' %}Navoi Region
-                        {% else %}Navoiy viloyati{% endif %}
-                    </option>
-                    <option value="Qashqadaryo viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Кашкадарьинская область
-                        {% elif LANGUAGE_CODE == 'en' %}Kashkadarya Region
-                        {% else %}Qashqadaryo viloyati{% endif %}
-                    </option>
-                    <option value="Samarqand viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Самаркандская область
-                        {% elif LANGUAGE_CODE == 'en' %}Samarkand Region
-                        {% else %}Samarqand viloyati{% endif %}
-                    </option>
-                    <option value="Sirdaryo viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Сырдарьинская область
-                        {% elif LANGUAGE_CODE == 'en' %}Sirdaryo Region
-                        {% else %}Sirdaryo viloyati{% endif %}
-                    </option>
-                    <option value="Surxondaryo viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Сурхандарьинская область
-                        {% elif LANGUAGE_CODE == 'en' %}Surkhandarya Region
-                        {% else %}Surxondaryo viloyati{% endif %}
-                    </option>
-                    <option value="Toshkent viloyati">
-                        {% if LANGUAGE_CODE == 'ru' %}Ташкентская область
-                        {% elif LANGUAGE_CODE == 'en' %}Tashkent Region
-                        {% else %}Toshkent viloyati{% endif %}
-                    </option>
-                    <option value="Qoraqalpog'iston Respublikasi">
-                        {% if LANGUAGE_CODE == 'ru' %}Республика Каракалпакстан
-                        {% elif LANGUAGE_CODE == 'en' %}Republic of Karakalpakstan
-                        {% else %}Qoraqalpog'iston Respublikasi{% endif %}
-                    </option>
-                </select>
-            </div>
-            <div class="faw-form__group">
-                <input type="tel" name="phone" class="faw-form__input" placeholder="+998 (__) ___-__-__"
-                       id="phoneInput" pattern="[+]?[0-9\s\-\(\)]*" data-default="+998" required>
-            </div>
-            <div class="faw-form__group">
-                <textarea name="Message" class="faw-form__textarea"
-                          placeholder="Qaysi avtomobil sizni qiziqtiryapti? Qo‘shimcha savollaringizni yozing" rows="4"></textarea>
-            </div>
-            <div class="faw-form__group">
-                <button type="submit" class="faw-form__submit">
-                    <span>
-                        {% if LANGUAGE_CODE == 'ru' %}Отправить
-                        {% elif LANGUAGE_CODE == 'en' %}Submit
-                        {% else %}Qo‘ng‘iroq kutaman{% endif %}
-                    </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                        <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                </button>
-            </div>
-        </form>
-    </div>
+
+<div class="h-dock">
+  <a class="h-dock__side" href="tel:{{ SITE_CONTACTS.phone }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ t.call }}</a>
+  <a class="h-btn h-btn--orange" href="{% url 'contact' %}" data-callback data-car="{{ product.title }}" data-brand-slug="{{ product.category.slug|default:'' }}" data-track="price_button" data-model="{{ product.slug }}">{{ t.get_price }}</a>
+  <a class="h-dock__side" href="{% url 'test_drive' %}?model={{ product.slug|urlencode }}" data-track="test_drive_button" data-model="{{ product.slug }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-wheel"/></svg>{{ t.test_drive }}</a>
 </div>
-<!-- Galereya modali -->
-<div id="gallery-modal" class="gallery-modal">
-    <div class="gallery-modal__overlay"></div>
-    <div class="gallery-modal__content">
-        <button class="gallery-modal__close" aria-label="Yopish">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-        </button>
-        <img id="gallery-modal-img" alt="" class="gallery-modal__img">
-    </div>
-</div>
-<!-- Mavjud JS kutubxonalari -->
-<script src="{% static 'js/libs.min.js' %}" defer></script>
-<script src="{% static 'js/app.js' %}" defer></script>
-<script src="{% static 'js/main-setting.js' %}" defer></script>
-<!-- Product Detail JS -->
-<script>window.currentProductTitle = "{{ product.title|escapejs }}";</script>
-<script src="{% static 'js/product_detail.js' %}" defer></script>
-<script>
-    // ============ ОБРАБОТКА ФОРМЫ ============
-    let isSubmitting = false;
-    document.addEventListener('DOMContentLoaded', function () {
-        const modal = document.getElementById('faw-modal');
-        const contactForm = document.getElementById('faw-contact-form');
-        const phoneInput = contactForm?.querySelector('input[name="phone"]');
-        const messageTextarea = contactForm?.querySelector('textarea[name="Message"]');
-        if (!contactForm || !modal) return;
 
-        let statusBlock = contactForm.querySelector('.faw-form__status');
-        if (!statusBlock) {
-            statusBlock = document.createElement('div');
-            statusBlock.className = 'faw-form__status hidden';
-            statusBlock.setAttribute('role', 'status');
-            const statusText = document.createElement('p');
-            statusText.className = 'faw-form__status-text';
-            statusBlock.appendChild(statusText);
-            contactForm.prepend(statusBlock);
-        }
-        const statusText = statusBlock.querySelector('.faw-form__status-text') || statusBlock;
-
-        // GTM dataLayer context ("Narxini bilish" form): slugs only, never what the visitor typed
-        const trackCtx = () => ({
-            form_type: 'price',
-            car_model: contactForm.dataset.carModel || '',
-            car_brand: contactForm.dataset.carBrand || '',
-            dealer: '',
-            page_type: 'product',
-        });
-        window.autoligaTrack?.watchFormStart(contactForm, trackCtx);
-
-        function openModal() {
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-            const productField = document.getElementById('product-field');
-            if (window.currentProductTitle && productField) {
-                productField.value = window.currentProductTitle;
-            }
-            if (window.currentProductTitle && messageTextarea) {
-                messageTextarea.value = `Men ${window.currentProductTitle} modeliga qiziqaman.\n\nQo'shimcha savollar: `;
-                // focus from script is not the visitor starting the form (form_start)
-                if (window.autoligaTrack) window.autoligaTrack.quietFocus(contactForm, messageTextarea);
-                else messageTextarea.focus();
-                messageTextarea.setSelectionRange(messageTextarea.value.length, messageTextarea.value.length);
-            }
-        }
-
-        function closeModal() {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        document.querySelectorAll('a[href="#faw-main-contact-modal"]').forEach(trigger => {
-            trigger.addEventListener('click', function (e) {
-                e.preventDefault();
-                openModal();
-            });
-        });
-
-        const modalClose = document.querySelector('.faw-modal__close');
-        const modalOverlay = document.querySelector('.faw-modal__overlay');
-        if (modalClose) modalClose.addEventListener('click', closeModal);
-        if (modalOverlay) modalOverlay.addEventListener('click', closeModal);
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && modal?.classList.contains('active')) {
-                closeModal();
-            }
-        });
-
-        if (phoneInput) {
-            phoneInput.addEventListener("input", (e) => {
-                let value = e.target.value.replace(/\D/g, "");
-                if (!value.startsWith("998")) value = "998" + value;
-                if (value.length > 12) value = value.slice(0, 12);
-
-                let formatted = "+998 ";
-                if (value.length > 3) formatted += "(" + value.slice(3, 5);
-                if (value.length >= 5) formatted += ") " + value.slice(5, 8);
-                if (value.length >= 8) formatted += "-" + value.slice(8, 10);
-                if (value.length >= 10) formatted += "-" + value.slice(10, 12);
-                e.target.value = formatted;
-            });
-        }
-
-        contactForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (isSubmitting) return;
-            isSubmitting = true;
-
-            const phone = phoneInput ? phoneInput.value.replace(/\D/g, "") : "";
-            if (phone.length !== 12 || !phone.startsWith("998")) {
-                showStatus("❌ Iltimos, telefon raqamingizni to'liq kiriting.", "error");
-                isSubmitting = false;
-                return;
-            }
-
-            const productField = document.getElementById('product-field');
-            const utmData = typeof window.getUTMData === 'function' ? window.getUTMData() : {};
-            const formData = {
-                name: contactForm.elements.namedItem('Name').value,
-                region: contactForm.elements.namedItem('Region').value,
-                phone: phoneInput.value,
-                product: productField?.value || '',
-                message: contactForm.elements.namedItem('Message').value || '',
-                referer: document.referrer || window.location.href,
-                utm_data: utmData,
-                visitor_uid: sessionStorage.getItem('amo_visitor_uid') || null
-            };
-
-            try {
-                const response = await fetch("/api/uz/contact/", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": contactForm.querySelector("[name=csrfmiddlewaretoken]").value,
-                    },
-                    body: JSON.stringify(formData),
-                });
-
-                let data = {};
-                try {
-                    data = await response.json();
-                } catch (_error) {}
-
-                if (response.ok) {
-                    window.autoligaTrack?.leadSubmit(trackCtx());
-                    showStatus("✅ Xabar yuborildi! Tez orada siz bilan bog'lanamiz.", "success");
-                    contactForm.reset();
-
-                    setTimeout(() => {
-                        closeModal();
-                        statusBlock.classList.add("hidden");
-                    }, 2000);
-                } else {
-                    throw new Error(data.message || "Xatolik yuz berdi.");
-                }
-            } catch (err) {
-                console.error("Form error:", err);
-                showStatus("❌ Xatolik yuz berdi. Iltimos, qayta urinib ko'ring.", "error");
-            } finally {
-                isSubmitting = false;
-            }
-        });
-
-        function showStatus(message, type = "success") {
-            statusText.textContent = message;
-            statusBlock.className = `faw-form__status ${type} show`;
-            statusBlock.classList.remove("hidden");
-            setTimeout(() => {
-                statusBlock.classList.remove("show");
-                setTimeout(() => statusBlock.classList.add("hidden"), 400);
-            }, 4000);
-        }
-
-        // Галерея
-        const galleryModal = document.getElementById('gallery-modal');
-        const galleryModalImg = document.getElementById('gallery-modal-img');
-        const galleryModalClose = document.querySelector('.gallery-modal__close');
-        const galleryModalOverlay = document.querySelector('.gallery-modal__overlay');
-
-        document.addEventListener('click', function (e) {
-            if (e.target.closest('.swiper-wrapper img')) {
-                const img = e.target.closest('.swiper-wrapper img');
-                if (!galleryModal || !galleryModalImg) return;
-                galleryModal.classList.add('active');
-                galleryModalImg.src = img.dataset.full || img.currentSrc || img.src;
-                galleryModalImg.alt = img.alt || '';
-                document.body.style.overflow = 'hidden';
-            }
-        });
-
-        function closeGalleryModal() {
-            if (!galleryModal || !galleryModalImg) return;
-            galleryModal.classList.remove('active');
-            galleryModalImg.removeAttribute('src');
-            document.body.style.overflow = '';
-        }
-
-        if (galleryModalClose) galleryModalClose.addEventListener('click', closeGalleryModal);
-        if (galleryModalOverlay) galleryModalOverlay.addEventListener('click', closeGalleryModal);
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && galleryModal?.classList.contains('active')) {
-                closeGalleryModal();
-            }
-        });
-    });
-</script>
+{% include 'main/includes/callback_dialog.html' with form_id='faw-contact-form' form_type='price' page_type='product' %}
+{% if car.gallery %}
+<dialog class="p-viewer" id="photoViewer" aria-label="{{ t.gallery }}">
+  <img alt="">
+  <button type="button" class="p-viewer__close" data-step="0" aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <button type="button" class="p-viewer__prev" data-step="-1" aria-label="{{ t.prev }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="p-viewer__next" data-step="1" aria-label="{{ t.next }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+</dialog>
+<script src="{% static 'js/product.js' %}" defer></script>
+{% endif %}
+<script src="{% static 'js/home.js' %}" defer></script>
 </body>
 </html>

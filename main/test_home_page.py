@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import translation
 
 from main.home_page import TEXTS, home_catalog, interleave, millions, models_label, text_prices
-from main.models import Dealer, Product, ProductCardSpec, ProductCategory, ProductTrim, REGION_CHOICES
+from main.models import Dealer, Product, ProductCardSpec, ProductCategory, ProductParameter, ProductTrim, REGION_CHOICES
 
 
 class HelperTests(SimpleTestCase):
@@ -114,3 +114,48 @@ class HomePageTests(TestCase):
         Product.objects.all().delete()
         Dealer.objects.all().delete()
         self.assertEqual(self.client.get('/').status_code, 200)
+
+
+class ModelPageTests(TestCase):
+    def setUp(self):
+        self.brand = ProductCategory.objects.create(name='Geely', slug='geely')
+
+    def product(self, slug, **extra):
+        return Product.objects.create(title=slug, title_uz=slug, slug=slug, category=self.brand,
+                                      main_image='products/main/x.jpg', is_active=True, **extra)
+
+    def html(self, slug, prefix=''):
+        response = self.client.get(f'{prefix}/products/{slug}/')
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode('utf-8')
+        self.assertNotIn('{%', html)
+        self.assertNotIn('{#', html)
+        return html.replace('\u00a0', ' ')
+
+    def test_trims_without_empty_rows(self):
+        car = self.product('ex5')
+        ProductTrim.objects.create(product=car, name='PRO', price=363_000_000, dimensions='4740 mm')
+        ProductTrim.objects.create(product=car, name='MAX', price=388_000_000)
+        ProductParameter.objects.create(product=car, text='Quvvati: 218 o.k.')
+        self.product('ex2', slider_price="MAX (236 600 000 so'm)")
+        html = self.html('ex5')
+        self.assertIn('<strong>363 000 000 so‘mdan</strong>', html)
+        self.assertIn('<td>388 000 000 so‘m</td>', html)
+        self.assertIn('Gabaritlar', html)
+        self.assertNotIn('Transmissiya', html)
+        self.assertIn('<span>Quvvati</span><b>218 o.k.</b>', html)
+        self.assertIn('<span class="h-car__price">236 600 000 so‘m</span>', html)
+        self.assertNotIn('id="gallery"', html)
+        self.assertIn('<strong>от 363 000 000 сум</strong>', self.html('ex5', '/ru'))
+
+    def test_trims_from_the_price_text(self):
+        self.product('ev', slider_price="PRO (362 800 000 so'm) MAX (381 500 000 so'm)")
+        html = self.html('ev')
+        self.assertIn('<th scope="col">PRO</th><th scope="col">MAX</th>', html)
+        self.assertIn('<td>381 500 000 so‘m</td>', html)
+
+    def test_model_without_data(self):
+        html = self.html(self.product('t8').slug)
+        self.assertIn('<strong>Narxini so‘rang</strong>', html)
+        for part in ('id="narxlar"', 'id="parametrs"', 'id="gallery"', 'class="p-facts"'):
+            self.assertNotIn(part, html)

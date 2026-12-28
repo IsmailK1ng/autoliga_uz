@@ -1,0 +1,17 @@
+{% comment %}Callback form of the home page and the model page; js/home.js opens and sends it.
+   Needs t and regions; form_id, form_type and page_type go to the dataLayer events.{% endcomment %}
+<dialog class="h-dialog" id="callbackDialog" aria-labelledby="callbackTitle">
+  <button type="button" class="h-dialog__close" data-close aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <h2 id="callbackTitle">{{ t.callback }}</h2>
+  <form id="{{ form_id }}"{% if product %} data-car-model="{{ product.slug }}" data-car-brand="{{ product.category.slug|default:'' }}"{% endif %} data-form-type="{{ form_type }}" data-page-type="{{ page_type }}" class="h-form" data-ok="{{ t.ok }}" data-bad-phone="{{ t.bad_phone }}" data-error="{{ t.error }}" data-sending="{{ t.sending }}" novalidate>
+    {% csrf_token %}
+    <p class="h-form__car" hidden><b></b></p>
+    <label>{{ t.name }}<input type="text" name="name" autocomplete="name" maxlength="255" required></label>
+    <label>{{ t.phone }}<input type="tel" name="phone" autocomplete="tel" inputmode="tel" value="+998 " required></label>
+    <label>{{ t.region }}<select name="region" required><option value="" disabled selected>{{ t.choose_region }}</option>{% for value, label in regions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>{{ t.message }}<textarea name="message" rows="2" maxlength="1000"></textarea></label>
+    <button type="submit" class="h-btn h-btn--orange">{{ t.send }}</button>
+    <p class="h-form__status" role="status" aria-live="polite"></p>
+    <p class="h-form__legal">{{ t.agree }} <a href="{% url 'privacy' %}" target="_blank">{{ t.privacy }}</a></p>
+  </form>
+</dialog>

@@ -12,9 +12,14 @@
 #siteHeader a:focus-visible, #siteHeader button:focus-visible, #siteFooter a:focus-visible { outline: 2px solid #e8641f !important; outline-offset: 3px; }
 #siteHeader svg { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- capsule ---------- */
-#siteHeader { position: fixed; top: 14px; right: 0; left: 0; z-index: 1000; display: grid; grid-template-columns: auto 1fr auto; align-items: center; width: min(1240px, 100% - 40px); margin: 0 auto; padding: 0 10px 0 16px; border: 1px solid rgb(16 30 50 / .09); border-radius: 34px; background: #fff; color: #101e32; box-shadow: 0 10px 30px rgb(16 30 50 / .13); }
-#siteHeader .sh__logo { display: flex; align-items: center; gap: 10px; height: 66px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; }
+/* ---------- bar and capsule ----------
+   At the top of the page the header is a bar attached to the top and both sides. Once the page is scrolled
+   (or the phone menu is open) js/site_shell.js adds .is-float and it becomes the floating capsule.
+   The bar's side padding keeps the logo and the buttons where the capsule has them, so only the edges move. */
+#siteHeader { position: fixed; top: 0; right: 0; left: 0; z-index: 1000; display: grid; grid-template-columns: auto 1fr auto; align-items: center; width: 100%; margin: 0 auto; padding: 0 calc(var(--sh-side) + 10px) 0 calc(var(--sh-side) + 16px); border: 1px solid transparent; border-radius: 0; background: #fff; color: #101e32; box-shadow: 0 1px 0 rgb(16 30 50 / .09); transition: top .35s var(--sh-ease), width .35s var(--sh-ease), padding .35s var(--sh-ease), border-radius .35s var(--sh-ease), border-color .35s, box-shadow .35s; --sh-side: max(20px, (100% - 1240px) / 2); --sh-ease: cubic-bezier(.32, .72, 0, 1); }
+#siteHeader.is-float { top: 14px; width: min(1240px, 100% - 40px); padding: 0 10px 0 16px; border-color: rgb(16 30 50 / .09); border-radius: 34px; box-shadow: 0 10px 30px rgb(16 30 50 / .13); }
+#siteHeader .sh__logo { display: flex; align-items: center; gap: 10px; height: 74px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; transition: height .35s var(--sh-ease); }
+#siteHeader.is-float .sh__logo { height: 66px; }
 #siteHeader .sh__logo span { color: #004595; }
 #siteHeader .sh__logo img { display: block; width: 40px; height: 40px; }
 #siteHeader .sh__tools { display: flex; align-items: center; gap: 8px; }
@@ -44,6 +49,7 @@
   #siteHeader .sh__link[aria-current], #siteHeader .sh__models.is-current > .sh__link { background: rgb(16 30 50 / .08); }
   #siteHeader .sh__mega { position: absolute; top: 100%; right: 0; left: 0; padding-top: 10px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .22s, transform .22s, visibility 0s .22s; }
   #siteHeader .sh__models:hover > .sh__mega, #siteHeader .sh__models > [aria-expanded="true"] + .sh__mega { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .22s; }
+  #siteHeader:not(.is-float) .sh__mega { right: var(--sh-side); left: var(--sh-side); }
   /* keeps the panel open while the mouse crosses from the button to it */
   #siteHeader .sh__models:hover > .sh__link::after { content: ""; position: absolute; top: 50%; bottom: -12px; width: 150px; margin-left: -34px; z-index: -1; }
   #siteHeader .sh__mega-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 26px 20px; max-height: calc(100vh - 110px); overflow-y: auto; padding: 28px 30px 24px; border: 1px solid rgb(16 30 50 / .09); border-radius: 30px; background: #fff; box-shadow: 0 22px 50px rgb(16 30 50 / .18); }
@@ -56,9 +62,10 @@
 
 /* ---------- phone and tablet: the capsule itself opens (iOS style) ---------- */
 @media (max-width: 1099px) {
-  #siteHeader { top: calc(10px + env(safe-area-inset-top)); grid-template-columns: 1fr auto; grid-template-rows: 58px 0fr; width: calc(100% - 24px); padding: 0; border-radius: 30px; transition: grid-template-rows .42s cubic-bezier(.32, .72, 0, 1); }
+  #siteHeader { grid-template-columns: 1fr auto; grid-template-rows: 58px 0fr; padding: calc(3px + env(safe-area-inset-top)) 8px 3px; transition: grid-template-rows .42s var(--sh-ease), top .35s var(--sh-ease), width .35s var(--sh-ease), padding .35s var(--sh-ease), border-radius .35s var(--sh-ease), border-color .35s, box-shadow .35s; }
+  #siteHeader.is-float { top: calc(10px + env(safe-area-inset-top)); width: calc(100% - 24px); padding: 0; border-radius: 30px; }
   .sh-open #siteHeader { grid-template-rows: 58px 1fr; }
-  #siteHeader .sh__logo { height: 58px; padding-left: 14px; font-size: 19px; }
+  #siteHeader .sh__logo, #siteHeader.is-float .sh__logo { height: 58px; padding-left: 14px; font-size: 19px; }
   #siteHeader .sh__logo img { width: 36px; height: 36px; }
   #siteHeader .sh__tools { gap: 2px; padding-right: 7px; }
   #siteHeader .sh__cta--bar { display: none; }
@@ -89,6 +96,8 @@
   #siteHeader .sh__actions .sh__cta { font-weight: 800; }
   #siteHeader .sh__call { background: #f3f6f9; }
 }
+
+@media (prefers-reduced-motion: reduce) { #siteHeader, #siteHeader * { transition: none !important; } }
 
 /* ---------- footer ---------- */
 #siteFooter { position: relative; z-index: 1; margin: 0; background: #14171c; color: #b9c1cc; font-size: 15px; }

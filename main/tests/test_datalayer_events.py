@@ -42,7 +42,7 @@ class DataLayerEventsTest(TestCase):
     def test_product_page_form_and_buttons(self):
         html = self.html('/products/jetour-t1/')
         self.assertIn('id="faw-contact-form" data-car-model="jetour-t1" data-car-brand="jetour"', html)
-        self.assertIn("form_type: 'price'", html)
+        self.assertIn('data-form-type="price" data-page-type="product"', html)
         self.assertIn('data-track="test_drive_button" data-model="jetour-t1"', html)
         self.assertNotIn('lead_form_submitted', html)
 

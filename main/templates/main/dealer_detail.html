@@ -1,11 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
-{% load static seo_tags %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/breadcrumbs.css' %}">
-<link rel="stylesheet" href="{% static 'css/dealer_detail.css' %}">
-{% endblock extra_css %}
+{% load static seo_tags image_tags %}
 
 {% block title %}
     {% if dealer.seo_title %}
@@ -46,307 +40,79 @@
 {% block structured_data %}
 {% dealer_jsonld dealer images %}
 {% endblock structured_data %}
+{% block theme_css %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/site_shell.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/product.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dealers.css' %}">
+{% endblock theme_css %}
+{% block large_screens_css %}{% endblock %}
+
 {% block content %}
-    {% include 'main/includes/header.html' %}
-    <div class="mxd-block loading-wrap"></div>
+{% include 'main/includes/home_icons.html' %}
+{% include 'main/includes/header.html' %}
 
-    <!-- Breadcrumbs -->
-    <div class="mxd-section-filter pre-grid">
-        <div class="mxd-section-filter__inner animate-card-3">
-            <div class="mxd-grid-item-1">
-                <div class="section-filter">
-                    <div aria-label="breadcrumb">
-                        <ol class="breadcrumb-ol">
-                            <li><a href="{% url 'home' %}">{% if LANGUAGE_CODE == 'uz' %}Bosh sahifa{% elif LANGUAGE_CODE == 'ru' %}Главная{% else %}Home{% endif %}</a></li>
-                            <li><a href="{% url 'dealers' %}">{% if LANGUAGE_CODE == 'uz' %}Dilerlar{% elif LANGUAGE_CODE == 'ru' %}Дилеры{% else %}Dealers{% endif %}</a></li>
-                            <li class="active"><a href="">{{ dealer.name }}</a></li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
+<main class="h-wrap d-top d-one">
+  <nav class="p-crumbs" aria-label="{{ t.crumbs }}"><a href="{% url 'home' %}">{{ t.home }}</a><a href="{% url 'dealers' %}">{{ t.dealers_crumb }}</a><span aria-current="page">{{ dealer.name }}</span></nav>
+
+  <div class="d-one__head">
+    <div>
+      {% if dealer.logo %}<img src="{{ dealer.logo.url }}" alt="">{% endif %}
+      <h1>{{ dealer.name }}</h1>
+      {% include 'main/includes/dealer_info.html' %}
+      {% if dealer.instagram or dealer.telegram or dealer.facebook or dealer.youtube %}<div class="d-social">
+        {% if dealer.instagram %}<a class="h-link" href="{{ dealer.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+        {% if dealer.telegram %}<a class="h-link" href="{{ dealer.telegram }}" target="_blank" rel="noopener noreferrer">Telegram</a>{% endif %}
+        {% if dealer.facebook %}<a class="h-link" href="{{ dealer.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>{% endif %}
+        {% if dealer.youtube %}<a class="h-link" href="{{ dealer.youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a>{% endif %}
+      </div>{% endif %}
     </div>
-
-    <!-- Dealer Detail Section -->
-    <div class="mxd-section padding-default dealer-detail-section">
-        <div class="mxd-container">
-
-            <!-- Hero: Name + Address -->
-            <div class="dd-hero">
-                <div class="dd-hero-info">
-                    {% if dealer.logo %}
-                        <img src="{{ dealer.logo.url }}" alt="{{ dealer.name }}" class="dd-hero-logo">
-                    {% endif %}
-                    <div>
-                        <h1 class="dd-hero-title">{{ dealer.name }}</h1>
-                        {% if dealer.address %}
-                            <p class="dd-hero-address"><i class="ph ph-map-pin"></i> {{ dealer.address }}</p>
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="dd-hero-actions">
-                    {% for display, tel in card.phones %}{% if tel %}
-                        <a href="{{ tel }}" class="dd-btn dd-btn-primary">
-                            <i class="ph ph-phone"></i>
-                            <span>{{ display }}</span>
-                        </a>
-                    {% endif %}{% endfor %}
-                    <div class="dd-hero-socials">
-                        {% if dealer.instagram %}
-                            <a href="{{ dealer.instagram }}" target="_blank" rel="noopener noreferrer" class="dd-social-link"><i class="ph ph-instagram-logo"></i></a>
-                        {% endif %}
-                        {% if dealer.telegram %}
-                            <a href="{{ dealer.telegram }}" target="_blank" rel="noopener noreferrer" class="dd-social-link"><i class="ph ph-telegram-logo"></i></a>
-                        {% endif %}
-                        {% if dealer.facebook %}
-                            <a href="{{ dealer.facebook }}" target="_blank" rel="noopener noreferrer" class="dd-social-link"><i class="ph ph-facebook-logo"></i></a>
-                        {% endif %}
-                        {% if dealer.youtube %}
-                            <a href="{{ dealer.youtube }}" target="_blank" rel="noopener noreferrer" class="dd-social-link"><i class="ph ph-youtube-logo"></i></a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gallery -->
-            {% if images %}
-            <div class="dd-section">
-                <h2 class="dd-section-title">
-                    {% if LANGUAGE_CODE == 'uz' %}Fotogalereya{% elif LANGUAGE_CODE == 'ru' %}Фотогалерея{% else %}Photo Gallery{% endif %}
-                </h2>
-                <div class="dd-gallery">
-                    <div class="dd-gallery-main">
-                        <img src="{{ images.0.image.url }}" alt="{{ images.0.caption|default:dealer.name }}" id="galleryMainImg" class="dd-gallery-main-img">
-                    </div>
-                    {% if images|length > 1 %}
-                    <div class="dd-gallery-thumbs">
-                        {% for img in images %}
-                        <div class="dd-gallery-thumb {% if forloop.first %}active{% endif %}" data-src="{{ img.image.url }}">
-                            <img src="{{ img.image.url }}" alt="{{ img.caption|default:dealer.name }}">
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Info + Team Grid -->
-            <div class="dd-content-grid">
-
-                <!-- Left: Info Cards -->
-                <div class="dd-info-left">
-                    {% if dealer.description %}
-                    <div class="dd-card">
-                        <h3 class="dd-card-title">
-                            <i class="ph ph-info"></i>
-                            {% if LANGUAGE_CODE == 'uz' %}Biz haqimizda{% elif LANGUAGE_CODE == 'ru' %}О нас{% else %}About Us{% endif %}
-                        </h3>
-                        <p class="dd-card-text">{{ dealer.description|linebreaksbr }}</p>
-                    </div>
-                    {% endif %}
-
-                    <div class="dd-card">
-                        <h3 class="dd-card-title">
-                            <i class="ph ph-clock"></i>
-                            {% if LANGUAGE_CODE == 'uz' %}Ish vaqti{% elif LANGUAGE_CODE == 'ru' %}Время работы{% else %}Working Hours{% endif %}
-                        </h3>
-                        {% if dealer.working_hours %}
-                            <p class="dd-card-text dd-hours">{{ dealer.working_hours }}</p>
-                        {% else %}
-                            <p class="dd-card-text dd-hours-muted">
-                                {% if LANGUAGE_CODE == 'uz' %}Ma'lumot kiritilmagan{% elif LANGUAGE_CODE == 'ru' %}Не указано{% else %}Not specified{% endif %}
-                            </p>
-                        {% endif %}
-                    </div>
-
-                    <div class="dd-card">
-                        <h3 class="dd-card-title">
-                            <i class="ph ph-map-pin"></i>
-                            {% if LANGUAGE_CODE == 'uz' %}Manzil{% elif LANGUAGE_CODE == 'ru' %}Адрес{% else %}Address{% endif %}
-                        </h3>
-                        {% if dealer.address %}
-                            <p class="dd-card-text">{{ dealer.address }}</p>
-                        {% endif %}
-                        {% for display, tel in card.phones %}
-                            <p class="dd-card-text dd-phone-row">
-                                <i class="ph ph-phone"></i>
-                                {% if tel %}<a href="{{ tel }}">{{ display }}</a>{% else %}{{ display }}{% endif %}
-                            </p>
-                        {% endfor %}
-                        {% if card.map_url %}
-                            <p class="dd-card-text"><a href="{{ card.map_url }}" target="_blank" rel="noopener">{% if LANGUAGE_CODE == 'ru' %}Показать на карте{% elif LANGUAGE_CODE == 'en' %}View on map{% else %}Xaritada ko'rish{% endif %} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a></p>
-                        {% endif %}
-                        {% if map_embed_url %}
-                            <iframe class="dd-map" src="{{ map_embed_url }}" title="{{ card.name }} — {% if LANGUAGE_CODE == 'ru' %}карта{% elif LANGUAGE_CODE == 'en' %}map{% else %}xarita{% endif %}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:320px;margin-top:1.6rem;border:0;border-radius:16px;"></iframe>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Right: Team -->
-                {% if managers %}
-                <div class="dd-info-right">
-                    <h3 class="dd-card-title dd-team-title">
-                        <i class="ph ph-users-three"></i>
-                        {% if LANGUAGE_CODE == 'uz' %}Bizning jamoa{% elif LANGUAGE_CODE == 'ru' %}Наша команда{% else %}Our Team{% endif %}
-                    </h3>
-                    <div class="dd-team-grid" id="teamGrid">
-                        {% for m in managers %}
-                        <div class="dd-team-card" data-name="{{ m.full_name }}" data-position="{{ m.position }}" data-phone="{{ m.phone }}" data-photo="{{ m.photo.url }}">
-                            <img src="{{ m.photo.url }}" alt="{{ m.photo_alt }}" class="dd-team-photo">
-                            <div class="dd-team-info">
-                                <h4 class="dd-team-name">{{ m.full_name }}</h4>
-                                <p class="dd-team-position">{{ m.position }}</p>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    <div class="dd-team-pagination" id="teamPagination">
-                        <button class="dd-team-page-btn" id="teamPrev">
-                            <i class="ph ph-caret-left"></i>
-                            {% if LANGUAGE_CODE == 'uz' %}Ortga{% elif LANGUAGE_CODE == 'ru' %}Назад{% else %}Prev{% endif %}
-                        </button>
-                        <span class="dd-team-page-info" id="teamPageInfo"></span>
-                        <button class="dd-team-page-btn" id="teamNext">
-                            {% if LANGUAGE_CODE == 'uz' %}Keyingi{% elif LANGUAGE_CODE == 'ru' %}Далее{% else %}Next{% endif %}
-                            <i class="ph ph-caret-right"></i>
-                        </button>
-                    </div>
-                </div>
-                {% endif %}
-
-            </div>
-
-            <!-- Team Modal -->
-            {% if managers %}
-            <div class="dd-modal" id="teamModal">
-                <div class="dd-modal-content">
-                    <button class="dd-modal-close" id="modalClose">&times;</button>
-                    <div class="dd-modal-body">
-                        <div class="dd-modal-photo-wrap">
-                            <img src="" alt="" class="dd-modal-photo" id="modalPhoto">
-                        </div>
-                        <div class="dd-modal-info">
-                            <h3 class="dd-modal-name" id="modalName"></h3>
-                            <p class="dd-modal-position" id="modalPosition"></p>
-                            <a class="dd-modal-phone-btn" id="modalPhoneBtn">
-                                <i class="ph ph-phone"></i>
-                                <span id="modalPhone"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Back Button -->
-            <div class="dd-back">
-                <a href="{% url 'dealers' %}" class="dd-back-btn">
-                    <i class="ph ph-arrow-left"></i>
-                    {% if LANGUAGE_CODE == 'uz' %}Barcha dilerlar{% elif LANGUAGE_CODE == 'ru' %}Все дилеры{% else %}All Dealers{% endif %}
-                </a>
-            </div>
-
-        </div>
+    <div class="h-act">
+      {% if card.map_url %}<a class="h-btn h-btn--orange" href="{{ card.map_url }}" target="_blank" rel="noopener"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-pin"/></svg>{{ t.route }}</a>{% endif %}
+      <a class="h-btn h-btn--line" href="{% url 'test_drive' %}" data-track="test_drive_button">{{ t.book_drive }}</a>
     </div>
+  </div>
 
-    {% include 'main/includes/footer.html' %}
+  {% if images %}
+  <section class="d-photos d-photos--{% if images|length > 4 %}5{% else %}{{ images|length }}{% endif %}" aria-label="{{ t.gallery }}">
+    {% for img in images %}<a href="{{ img.image.url }}" data-photo>{% if forloop.first %}{% responsive_img img.image alt=img.caption|default:dealer.name sizes="(max-width: 760px) 92vw, 46vw" loading="eager" fetchpriority="high" %}{% if images|length > 5 %}<span class="h-place__count"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-photos"/></svg>{{ images|length }}</span>{% endif %}{% else %}{% responsive_img img.image alt=img.caption|default:dealer.name sizes="(max-width: 760px) 46vw, 23vw" %}{% endif %}</a>
+    {% endfor %}
+  </section>
+  {% endif %}
 
-    <a href="#0" id="to-top" class="btn btn-to-top slide-up anim-no-delay">
-        <i class="ph ph-arrow-up"></i>
-    </a>
+  {% if dealer.description %}
+  <section class="p-section"><h2>{{ t.about_us }}</h2><p class="d-about">{{ dealer.description|linebreaksbr }}</p></section>
+  {% endif %}
 
-    <script src="{% static 'js/libs.min.js' %}" defer></script>
-    <script src="{% static 'js/app.js' %}" defer></script>
-    <script src="{% static 'js/main-setting.js' %}" defer></script>
+  {% if managers %}
+  <section class="p-section">
+    <h2>{{ t.our_team }}</h2>
+    <div class="d-team">
+      {% for m in managers %}
+      <article>{% responsive_img m.photo alt=m.photo_alt sizes="(max-width: 760px) 46vw, 260px" %}
+        <h3>{{ m.full_name }}</h3><p>{{ m.position }}</p>{% if m.phone %}<a class="h-link" href="tel:{{ m.phone|cut:' ' }}">{{ m.phone }}</a>{% endif %}</article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
-    <script>
-    (function() {
-        // ── Gallery ──────────────────────────────
-        const mainImg = document.getElementById('galleryMainImg');
-        if (mainImg) {
-            document.querySelectorAll('.dd-gallery-thumb').forEach(thumb => {
-                thumb.addEventListener('click', function() {
-                    document.querySelectorAll('.dd-gallery-thumb').forEach(t => t.classList.remove('active'));
-                    this.classList.add('active');
-                    mainImg.src = this.dataset.src;
-                });
-            });
-        }
+  {% if map_embed_url %}
+  <section class="p-section">
+    <h2>{{ t.on_map }}</h2>
+    <iframe class="d-street" src="{{ map_embed_url }}" title="{{ card.name }} — {{ t.on_map }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+  {% endif %}
+  <p class="d-back"><a class="h-link" href="{% url 'dealers' %}">{{ t.all_dealers }}<svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a></p>
+</main>
+{% include 'main/includes/footer.html' %}
 
-        // ── Team Modal ──────────────────────────
-        const modal = document.getElementById('teamModal');
-        if (modal) {
-            document.querySelectorAll('.dd-team-card').forEach(card => {
-                card.addEventListener('click', function() {
-                    document.getElementById('modalPhoto').src = this.dataset.photo;
-                    document.getElementById('modalPhoto').alt = [this.dataset.name, this.dataset.position].filter(Boolean).join(', ');
-                    document.getElementById('modalName').textContent = this.dataset.name;
-                    document.getElementById('modalPosition').textContent = this.dataset.position;
-                    const phoneBtn = document.getElementById('modalPhoneBtn');
-                    const phoneText = document.getElementById('modalPhone');
-                    if (this.dataset.phone) {
-                        phoneBtn.href = 'tel:' + this.dataset.phone.replace(/\s/g, '');
-                        phoneText.textContent = this.dataset.phone;
-                        phoneBtn.style.display = 'inline-flex';
-                    } else {
-                        phoneBtn.style.display = 'none';
-                    }
-                    modal.style.display = 'flex';
-                    document.body.style.overflow = 'hidden';
-                });
-            });
-
-            document.getElementById('modalClose').addEventListener('click', closeModal);
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) closeModal();
-            });
-
-            function closeModal() {
-                modal.style.display = 'none';
-                document.body.style.overflow = '';
-            }
-        }
-
-        // ── Team Pagination ────────────────────
-        const teamGrid = document.getElementById('teamGrid');
-        if (teamGrid) {
-            const allCards = Array.from(teamGrid.querySelectorAll('.dd-team-card'));
-            const perPage = 4;
-            const totalPages = Math.ceil(allCards.length / perPage);
-            let currentPage = 1;
-            const pagination = document.getElementById('teamPagination');
-            const prevBtn = document.getElementById('teamPrev');
-            const nextBtn = document.getElementById('teamNext');
-            const pageInfo = document.getElementById('teamPageInfo');
-
-            function showPage(page) {
-                currentPage = page;
-                allCards.forEach((card, i) => {
-                    const start = (page - 1) * perPage;
-                    const end = start + perPage;
-                    card.style.display = (i >= start && i < end) ? '' : 'none';
-                });
-                pageInfo.textContent = currentPage + ' / ' + totalPages;
-                prevBtn.disabled = currentPage <= 1;
-                nextBtn.disabled = currentPage >= totalPages;
-            }
-
-            if (totalPages <= 1) {
-                pagination.style.display = 'none';
-            }
-
-            prevBtn.addEventListener('click', function() {
-                if (currentPage > 1) showPage(currentPage - 1);
-            });
-            nextBtn.addEventListener('click', function() {
-                if (currentPage < totalPages) showPage(currentPage + 1);
-            });
-
-            showPage(1);
-        }
-
-    })();
-    </script>
-
+<div class="h-dock">
+  {% if card.map_url %}<a class="h-dock__side" href="{{ card.map_url }}" target="_blank" rel="noopener"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-pin"/></svg>{{ t.route }}</a>{% endif %}
+  {% with first=card.phones.0 %}<a class="h-btn h-btn--orange" href="{% if first.1 %}{{ first.1 }}{% else %}tel:{{ SITE_CONTACTS.phone }}{% endif %}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ t.call }}</a>{% endwith %}
+  <a class="h-dock__side" href="{% url 'test_drive' %}" data-track="test_drive_button"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-wheel"/></svg>{{ t.test_drive }}</a>
+</div>
+{% if images %}{% include 'main/includes/photo_viewer.html' %}{% endif %}
 {% endblock content %}

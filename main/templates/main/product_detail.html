@@ -162,13 +162,7 @@ parts, h-) and css/product.css (p-). Scripts: js/home.js (price form), js/produc
 
 {% include 'main/includes/callback_dialog.html' with form_id='faw-contact-form' form_type='price' page_type='product' %}
 {% if car.gallery %}
-<dialog class="p-viewer" id="photoViewer" aria-label="{{ t.gallery }}">
-  <img alt="">
-  <button type="button" class="p-viewer__close" data-step="0" aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
-  <button type="button" class="p-viewer__prev" data-step="-1" aria-label="{{ t.prev }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-  <button type="button" class="p-viewer__next" data-step="1" aria-label="{{ t.next }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
-</dialog>
-<script src="{% static 'js/product.js' %}" defer></script>
+{% include 'main/includes/photo_viewer.html' %}
 {% endif %}
 <script src="{% static 'js/home.js' %}" defer></script>
 </body>

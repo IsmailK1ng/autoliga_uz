@@ -20,7 +20,6 @@ from unidecode import unidecode
 
 from .models import DEALER_REGION_CHOICES
 
-REGION_ORDER = [key for key, _label in DEALER_REGION_CHOICES]
 # Same labels as the region filter on /dealers/ (uz from the model choices)
 REGION_LABELS = {
     'uz': dict(DEALER_REGION_CHOICES),
@@ -118,10 +117,8 @@ def dealer_card(dealer, language):
 
 
 def group_by_region(cards):
-    """[(region, label, [cards])] in the order of DEALER_REGION_CHOICES."""
+    """[(region, label, [cards])]; a region stands where its first dealer stands in the admin order."""
     groups = {}
     for card in cards:
         groups.setdefault(card['region'], []).append(card)
-    order = {key: i for i, key in enumerate(REGION_ORDER)}
-    return [(region, items[0]['region_label'], items)
-            for region, items in sorted(groups.items(), key=lambda kv: order.get(kv[0], len(order)))]
+    return [(region, items[0]['region_label'], items) for region, items in groups.items()]

@@ -1,0 +1,5 @@
+<ul class="d-info">
+  {% if card.address %}<li><svg class="h-i" viewBox="0 0 24 24"><use href="#i-pin"/></svg><address style="font-style:normal">{{ card.address }}</address></li>{% endif %}
+  {% if card.working_hours %}<li><svg class="h-i" viewBox="0 0 24 24"><use href="#i-clock"/></svg>{{ card.working_hours }}</li>{% endif %}
+  {% if card.phones %}<li><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg><span>{% for display, tel in card.phones %}{% if tel %}<a href="{{ tel }}">{{ display }}</a>{% else %}<b>{{ display }}</b>{% endif %}{% endfor %}</span></li>{% endif %}
+</ul>

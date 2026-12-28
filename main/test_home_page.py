@@ -8,7 +8,8 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import translation
 
 from main.home_page import TEXTS, home_catalog, interleave, millions, models_label, text_prices
-from main.models import Dealer, Product, ProductCardSpec, ProductCategory, ProductParameter, ProductTrim, REGION_CHOICES
+from main.uz_map import ARCS, PATHS, RINGS
+from main.models import DEALER_REGION_CHOICES, Dealer, Product, ProductCardSpec, ProductCategory, ProductParameter, ProductTrim, REGION_CHOICES
 
 
 class HelperTests(SimpleTestCase):
@@ -159,3 +160,31 @@ class ModelPageTests(TestCase):
         self.assertIn('<strong>Narxini so‘rang</strong>', html)
         for part in ('id="narxlar"', 'id="parametrs"', 'id="gallery"', 'class="p-facts"'):
             self.assertNotIn(part, html)
+
+
+class DealersMapTests(TestCase):
+    def test_every_region_is_drawn_once(self):
+        self.assertEqual(set(PATHS), {key for key, _label in DEALER_REGION_CHOICES})
+        for names in RINGS.values():   # a ring that does not close would leave a hole in the map
+            ends = [ARCS[n.lstrip('-')][::-1 if n.startswith('-') else 1] for n in names.split()]
+            self.assertEqual(ends[-1][-1], ends[0][0])
+
+    def test_pins_come_from_the_admin_coordinates(self):
+        near = Dealer.objects.create(name='Autoliga Yunusobod', region='toshkent-shahri', latitude='41.375042', longitude='69.287543')
+        Dealer.objects.create(name='Autoliga Olmaliq', region='toshkent-viloyati', latitude='40.894709', longitude='69.594270')
+        Dealer.objects.create(name='No place', region='buxoro')
+        Dealer.objects.create(name='Swapped', region='navoiy', latitude='65.38', longitude='40.10')
+        for prefix in ('', '/ru', '/en'):
+            html = self.client.get(f'{prefix}/dealers/').content.decode('utf-8')
+            self.assertEqual(html.count(f'data-pin="{near.pk}"'), 2)          # country and phone view
+            self.assertEqual(html.count('data-pin="'), 4)                      # no pin without real coordinates
+            self.assertEqual(html.count('<article class="d-card"'), 4)
+            self.assertIn(f'id="dealer-{near.pk}"', html)
+            for gone in ('countrymap', 'simplemaps', 'libs.min.js', '{%', '{#'):
+                self.assertNotIn(gone, html)
+            self.assertEqual(self.client.get(f'{prefix}/dealers/{near.pk}/').status_code, 200)
+
+    def test_without_dealers(self):
+        html = self.client.get('/dealers/').content.decode('utf-8')
+        self.assertIn('Hozircha diler markazlari yo‘q.', html)
+        self.assertNotIn('uz-regions', html)

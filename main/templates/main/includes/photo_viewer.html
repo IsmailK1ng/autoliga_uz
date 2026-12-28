@@ -1,0 +1,8 @@
+{% load static %}{% comment %}Opens the [data-photo] links of the page; needs t.gallery, t.close, t.prev, t.next.{% endcomment %}
+<dialog class="p-viewer" id="photoViewer" aria-label="{{ t.gallery }}">
+  <img alt="">
+  <button type="button" class="p-viewer__close" data-step="0" aria-label="{{ t.close }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  <button type="button" class="p-viewer__prev" data-step="-1" aria-label="{{ t.prev }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+  <button type="button" class="p-viewer__next" data-step="1" aria-label="{{ t.next }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+</dialog>
+<script src="{% static 'js/product.js' %}" defer></script>

@@ -31,6 +31,7 @@ import json
 from django.db.models import Prefetch, prefetch_related_objects
 from .dealer_info import dealer_card, group_by_region, map_embed_url
 from .home_page import TEXTS, home_catalog, home_dealers, home_photo, home_regions
+from .dealer_page import dealers_map, page_texts as dealer_texts
 from .product_page import page_texts, product_page
 from .images import image_info
 from .language import object_languages
@@ -205,13 +206,13 @@ def news(request):
 
 
 def dealers(request):
-    """Task 10: every active dealer as server HTML (grouped by region); the map
-    script reads the same data from dealers_json."""
+    """Task 10: every active dealer as server HTML (grouped by region) and as a pin on our own map."""
     language = getattr(request, 'LANGUAGE_CODE', 'uz')
-    cards = [dealer_card(d, language) for d in Dealer.objects.filter(is_active=True).order_by('order', 'name')]
+    cards = home_dealers(language)
     return render(request, 'main/dealers.html', {
         'dealer_groups': group_by_region(cards),
-        'dealers_json': json.dumps(cards, ensure_ascii=False),
+        'map': dealers_map(cards, language),
+        't': dealer_texts(language),
     })
 
 
@@ -245,6 +246,7 @@ def dealer_detail(request, pk=None, slug=None):
         'card': dealer_card(dealer, getattr(request, 'LANGUAGE_CODE', 'uz')),
         'page_translated': translation.get_language() in object_languages(dealer),  # task 14
         'map_embed_url': map_embed_url(dealer),
+        't': dealer_texts(getattr(request, 'LANGUAGE_CODE', 'uz')),
         'images': images,
         'managers': managers,
     })

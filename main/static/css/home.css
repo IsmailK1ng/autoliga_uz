@@ -1,4 +1,4 @@
-/* Redesigned home page (templates/main/home.html). Loaded with css/home_header.css and
+/* Redesigned home page (templates/main/home.html). Loaded with css/site_shell.css (header, footer) and
    none of the old theme CSS. */
 :root {
   --ink: #101e32; --muted: #556476; --blue: #09417c; --orange: #ff7938; --line: #dee3e9; --soft: #f3f6f9;
@@ -7,6 +7,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--header); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 500 1rem/1.5 Manrope, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+main { padding-top: var(--header); }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: clamp(2rem, 2.8vw, 3.1rem); font-weight: 800; line-height: 1.2; letter-spacing: -.05em; }
 h3 { font-size: 1.375rem; font-weight: 800; line-height: 1.3; letter-spacing: -.035em; }
@@ -41,8 +42,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .h-poster > picture, .h-poster::after { position: absolute; inset: 0; z-index: -1; }
 .h-poster > picture img { width: 100%; height: 100%; object-fit: cover; transition: transform .78s cubic-bezier(.16, .7, .26, 1); }
 .h-poster::after { content: ""; background: linear-gradient(rgb(1 12 24 / .49), rgb(6 17 30 / .26) 20%, transparent 39%, transparent 58%, rgb(5 15 26 / .3) 71%, rgb(2 9 19 / .9)); }
-.h-poster--geely > picture { left: -6%; width: 136%; }
-.h-poster--geely > picture img { object-position: 50% 97%; }
+.h-poster--geely > picture img { object-position: 50% 92%; }
 .h-poster--soueast > picture img { object-position: 50% 78%; }
 .h-poster--jac > picture img { object-position: 73.4% 50%; }
 .h-poster--soueast > picture, .h-poster--jetour > picture, .h-poster--jac > picture { -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
@@ -140,20 +140,11 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .brand-faq summary h3 { font-size: 1.1rem !important; }
 
 /* about */
-.h-about, .h-footer { background: var(--soft); }
+.h-about { background: var(--soft); }
 .h-about .h-wrap { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 8%; padding-block: clamp(40px, 5vw, 86px); }
 .h-about p { margin-top: 20px; color: #425267; font-size: 1.0625rem; line-height: 1.62; }
 .h-about picture img { width: 100%; height: auto; border-radius: 18px; }
 
-/* footer */
-.h-footer { padding-block: 36px; }
-.h-footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; font-weight: 650; }
-.h-logo { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 1.25rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
-.h-logo small { display: block; margin-top: .35em; color: #43526a; font-size: .55em; font-weight: 650; letter-spacing: 0; }
-.h-footer__phone { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.025em; }
-.h-footer__phone .h-i { color: var(--blue); }
-.h-footer__notes { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.6; }
-.h-footer__notes a { color: #164a84; text-decoration: underline; text-underline-offset: 3px; }
 
 /* phone bottom bar */
 .h-dock { display: none; }
@@ -193,14 +184,14 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .h-poster:hover > picture img, .h-place:hover .h-place__img > img { transform: scale(1.045); }
   .h-car__link:hover img { transform: scale(1.23); }
   .h-poster:hover i { border-color: var(--orange); background: var(--orange); color: #0c1829; }
-  .h-quick a:hover, .h-link:hover, .h-footer a:hover { color: #cb4b05; }
+  .h-quick a:hover, .h-link:hover { color: #cb4b05; }
   .h-btn--orange:hover { background: #ff8c4c; }
   .h-btn--dark:hover { background: #173d66; }
   .h-btn--line:hover, .h-btn--soft:hover, .h-btn--white:hover, .h-pick:hover:not([aria-pressed="true"]), .h-dialog__close:hover { background: #e5edf6; }
   .h-tabs a:hover img { opacity: 1; }
 }
 @media (max-width: 1270px) { :root { --space: 4vw; } }
-@media (max-width: 1199px) { :root { --header: 100px; } }
+@media (max-width: 1099px) { :root { --header: 78px; } }
 @media (max-width: 1120px) {
   .h-poster { aspect-ratio: .79; }
   .h-quick .h-wrap { width: 96%; min-height: 69px; }
@@ -282,10 +273,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .h-about picture img { border-radius: 13px; }
   .h-about .h-act { gap: 9px; }
   .h-about .h-act .h-btn { flex: 1 1 100%; }
-  .h-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-  .h-footer__row { justify-content: flex-start; gap: 18px 25px; font-size: .94rem; }
-  .h-logo { width: 100%; }
-  .h-footer__notes { font-size: .8125rem; }
+  #siteFooter { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .h-dock { position: fixed; inset: auto 0 0; z-index: 40; display: flex; justify-content: space-between; gap: 10px; padding: 10px var(--space) calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 rgb(16 38 67 / .07), 0 -3px 20px rgb(13 35 51 / .05); }
   .h-dock__side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 55px; font-size: .8125rem; font-weight: 700; line-height: 1.12; letter-spacing: -.015em; }
   .h-dock .h-btn { flex: 1; min-height: 46px; padding: 10px 9px; }

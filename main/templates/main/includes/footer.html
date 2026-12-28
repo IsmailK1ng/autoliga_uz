@@ -1,217 +1,44 @@
 {% load static %}
-    <!-- Футер -->
-    <footer id="mxd-footer" class="mxd-footer">
-        <!-- Полноширинный текст -->
-        <div class="mxd-footer__text-wrap">
-            <div class="fullwidth-text__tl-trigger"></div>
-            <div class="mxd-footer__fullwidth-text personal anim-top-to-bottom">
-                <div class="footer-title">AUTOLIGA</div>
-            </div>
+{# The one site footer, the same on every page. Styles: css/site_shell.css #}
+{% with lang=LANGUAGE_CODE %}
+<footer id="siteFooter" class="sf">
+  <div class="sf__in">
+    <div class="sf__top">
+      <div class="sf__about">
+        <a class="sf__logo" href="{% url 'home' %}"><img src="{% static 'images/logo/autoliga-logo.png' %}" alt="" width="48" height="48" loading="lazy"><span>Autoliga</span></a>
+        <p>{% if lang == 'ru' %}Сеть официальных автосалонов и сервисов{% elif lang == 'en' %}Network of official car dealerships and service centers{% else %}Rasmiy avtosalonlar va servislar tarmog‘i{% endif %}</p>
+        <a class="sf__phone" href="tel:{{ SITE_CONTACTS.phone }}">{{ SITE_CONTACTS.phone_display }}</a>
+        <a href="mailto:{{ SITE_CONTACTS.email }}">{{ SITE_CONTACTS.email }}</a>
+        <a href="https://yandex.uz/maps/-/CPvHNVlg" target="_blank" rel="noopener noreferrer">{% if lang == 'ru' %}г. Ташкент, Юнусабадский район, улица Фарогат, дом 2 (2-й проезд){% elif lang == 'en' %}Tashkent city, Yunusabad district, Farog‘at street, house 2 (2nd passage){% else %}Toshkent sh., Yunusobod tumani, Farog‘at ko‘chasi 2-uy (2-tor ko‘cha){% endif %}</a>
+        <p>{% if lang == 'ru' %}Ежедневно, 09:00 – 20:00{% elif lang == 'en' %}Open daily, 09:00 – 20:00{% else %}Har kuni, 09:00 – 20:00{% endif %}</p>
+      </div>
+      <nav class="sf__col" aria-label="{% if lang == 'ru' %}Разделы сайта{% elif lang == 'en' %}Site sections{% else %}Sayt bo‘limlari{% endif %}">
+        <p class="sf__title">{% if lang == 'ru' %}Разделы{% elif lang == 'en' %}Sections{% else %}Bo‘limlar{% endif %}</p>
+        <ul>
+          <li><a href="{% url 'home' %}">{% if lang == 'ru' %}Главная{% elif lang == 'en' %}Home{% else %}Bosh sahifa{% endif %}</a></li>
+          <li><a href="{% url 'products' %}">{% if lang == 'ru' %}Модели{% elif lang == 'en' %}Models{% else %}Modellar{% endif %}</a></li>
+          <li><a href="{% url 'dealers' %}">{% if lang == 'ru' %}Дилеры{% elif lang == 'en' %}Dealers{% else %}Dilerlar{% endif %}</a></li>
+          <li><a href="{% url 'news' %}">{% if lang == 'ru' %}Новости{% elif lang == 'en' %}News{% else %}Yangiliklar{% endif %}</a></li>
+          <li><a href="{% url 'team' %}">{% if lang == 'ru' %}Команда{% elif lang == 'en' %}Team{% else %}Jamoa{% endif %}</a></li>
+          <li><a href="{% url 'test_drive' %}" data-track="test_drive_button">{% if lang == 'ru' %}Тест-драйв{% elif lang == 'en' %}Test drive{% else %}Test-drayv{% endif %}</a></li>
+          <li><a href="{% url 'contact' %}">{% if lang == 'ru' %}Контакты{% elif lang == 'en' %}Contacts{% else %}Bog‘lanish{% endif %}</a></li>
+        </ul>
+      </nav>
+      {# every brand and model as a plain link (task 6) #}
+      <div class="sf__brands">
+        {% for brand in SITE_MENU %}
+        <div class="sf__col">
+          <p class="sf__title"><a href="{% url 'brand' brand.slug %}">{{ brand.name|default:brand.name_uz }}</a></p>
+          <ul>{% for model in brand.menu_products %}<li><a href="{% url 'product_detail' model.slug %}">{{ model.title|default:model.title_uz }}</a></li>{% endfor %}</ul>
         </div>
-
-        <!-- Информационные колонки -->
-        <div class="mxd-footer__footer-blocks">
-            <!-- Колонка 1: Навигация -->
-            <div class="footer-blocks__column ">
-                <div class="footer-blocks__card fullheight-card">
-                    <div class="footer-blocks__nav">
-                        <ul class="footer-nav">
-                            <li class="footer-nav__item">
-                                <a href="{% url 'home' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Bosh sahifa{% elif LANGUAGE_CODE == 'ru' %}Главная{% else %}Home{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'dealers' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Dilerlar{% elif LANGUAGE_CODE == 'ru' %}Дилеры{% else %}Dealers{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'products' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Moshinalar{% elif LANGUAGE_CODE == 'ru' %}Машины{% else %}Cars{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'contact' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Aloqa{% elif LANGUAGE_CODE == 'ru' %}Контакты{% else %}Contact{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'news' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Yangiliklar{% elif LANGUAGE_CODE == 'ru' %}Новости{% else %}News{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'team' %}" class="footer-nav__link btn-anim">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Jamoa{% elif LANGUAGE_CODE == 'ru' %}Команда{% else %}Team{% endif %}</span>
-                                </a>
-                            </li>
-                            <li class="footer-nav__item">
-                                <a href="{% url 'test_drive' %}" class="footer-nav__link btn-anim" data-track="test_drive_button">
-                                    <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Test drayv{% elif LANGUAGE_CODE == 'ru' %}Тест-драйв{% else %}Test drive{% endif %}</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="footer-blocks__links footer-legal-links">
-                        <a class="btn btn-line-xsmall btn-muted slide-right anim-no-delay footer-legal-link" href="{% url 'privacy' %}">
-                            <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Maxfiylik siyosati{% elif LANGUAGE_CODE == 'ru' %}Политика конфиденциальности{% else %}Privacy policy{% endif %}</span>
-                        </a>
-                        <a class="btn btn-line-xsmall btn-muted slide-right anim-no-delay footer-legal-link" href="{% url 'terms' %}">
-                            <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Foydalanish shartlari{% elif LANGUAGE_CODE == 'ru' %}Условия использования{% else %}Terms of use{% endif %}</span>
-                        </a>
-                    </div>
-                    
-                </div>
-            </div>
-
-            <!-- Kolonka: Modellar (task 6) — every brand and model as a plain link -->
-            <div class="footer-blocks__column ">
-                <div class="footer-blocks__card fullheight-card">
-                    <div class="footer-blocks__block">
-                        <div class="footer-blocks__title">
-                            <p class="footer-blocks__title-l">
-                                {% if LANGUAGE_CODE == 'uz' %}Modellar{% elif LANGUAGE_CODE == 'ru' %}Модели{% else %}Models{% endif %}
-                            </p>
-                        </div>
-                        <ul class="footer-models">
-                            {% for brand in SITE_MENU %}
-                            <li class="footer-models__brand">
-                                <a class="footer-models__brand-link" href="{% url 'brand' brand.slug %}">{{ brand.name|default:brand.name_uz }}</a>
-                                {% if brand.menu_products %}
-                                <ul class="footer-models__list">
-                                    {% for model in brand.menu_products %}
-                                    <li><a class="footer-models__link" href="{% url 'product_detail' model.slug %}">{{ model.title|default:model.title_uz }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                                {% endif %}
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-
-                    <div class="footer-blocks__links">
-                        <a class="btn btn-line-xsmall btn-muted slide-right anim-no-delay" href="{% url 'products' %}">
-                            <span class="btn-caption">{% if LANGUAGE_CODE == 'uz' %}Barcha modellar{% elif LANGUAGE_CODE == 'ru' %}Все модели{% else %}All models{% endif %}</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Колонка 2: Контакты и карта -->
-            <div class="footer-blocks__column ">
-                <div class="footer-blocks__card">
-                    <p class="mxd-point-subtitle">
-                        <i class="ph-fill ph-envelope"></i>
-                        <a href="mailto:{{ SITE_CONTACTS.email }}">
-                            <span style="font-weight: bold;">
-                                {% if LANGUAGE_CODE == 'uz' %}eMail:{% elif LANGUAGE_CODE == 'ru' %}Эл. почта:{% else %}Email:{% endif %}
-                            	</span> {{ SITE_CONTACTS.email }}
-                        </a>
-                    </p>
-
-                    <p class="mxd-point-subtitle">
-                        <i class="ph-fill ph-phone"></i>
-                        <a href="tel:{{ SITE_CONTACTS.phone }}">
-                            <span style="font-weight: bold;">
-                                {% if LANGUAGE_CODE == 'uz' %}
-                                Telefon:
-                                {% elif LANGUAGE_CODE == 'ru' %}
-                                Телефон:
-                                {% else %}
-                                Phone:
-                                {% endif %}
-                            </span>
-                            {{ SITE_CONTACTS.phone_display }}
-                        </a>
-                    </p>
-                    <p class="mxd-point-subtitle">
-                        <i class="ph-fill ph-map-pin"></i>
-                        <a href="https://yandex.uz/maps/-/CPvHNVlg" target="_blank" rel="noopener noreferrer">
-                            <span style="font-weight: bold;">
-                                {% if LANGUAGE_CODE == 'uz' %}Manzil:{% elif LANGUAGE_CODE == 'ru' %}Адрес:{% else %}Address:{% endif %}
-                            </span> 
-                            {% if LANGUAGE_CODE == 'uz' %}Toshkent sh.Yunusobod tumani, Farog‘at ko‘chasi 2-uy (2-tor ko‘cha)
-                            {% elif LANGUAGE_CODE == 'ru' %}г.Ташкент, Юнусабадский район, улица Фарогат, дом 2 (2-й проезд)
-                            {% else %}Tashkent city, Yunusabad district, Farog‘at street, house 2 (2nd passage){% endif %}
-                        </a>
-                    </p>
-
-                    <p class="mxd-point-subtitle">
-                        <i class="ph-fill ph-clock"></i>
-                        <span>
-                            <span style="font-weight: bold;">
-                                {% if LANGUAGE_CODE == 'uz' %}Ish vaqti:{% elif LANGUAGE_CODE == 'ru' %}Режим работы:{% else %}Working Hours:{% endif %}
-                            </span>
-                            {% if LANGUAGE_CODE == 'uz' %}Dushanba – Yakshanba (dam olish kunlarsiz), 09:00 – 20:00
-                            {% elif LANGUAGE_CODE == 'ru' %}Понедельник – Воскресенье (без выходных), 09:00 – 20:00
-                            {% else %}Monday – Sunday (Open daily), 09:00 – 20:00{% endif %}
-                        </span>
-                    </p>
-
-                    
-                </div>
-
-                <div class="footer-blocks__card card-maps"
-                    style="padding:0; overflow:hidden; border-radius:15px; border: 1px solid #ddd;">
-
-                    <div style="position:relative; overflow:hidden; width:100%; height:100%;">
-                        <iframe
-                            src="https://yandex.uz/map-widget/v1/?ll=69.287543%2C41.375042&z=17&pt=69.287543%2C41.375042&mode=whatshere"
-                            class="map-iframe"
-                            style="width:100%; border:0; display:block;"
-                            loading="lazy">
-                        </iframe>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Колонка 3: Соцсети -->
-            <div class="footer-blocks__column ">
-                <div class="footer-blocks__card fullheight-card">
-                    <div class="footer-blocks__block">
-                        <div class="footer-blocks__title">
-                            <p class="footer-blocks__title-l">
-                                {% if LANGUAGE_CODE == 'uz' %}Ijtimoiy tarmoqlar{% elif LANGUAGE_CODE == 'ru' %}Социальные сети{% else %}Social networks{% endif %}
-                            </p>
-                        </div>
-
-                        <div class="footer-blocks__socials">
-                            <ul class="footer-socials">
-                                
-                                <li class="footer-socials__item">
-                                    <img src="{% static 'images/icons/main-social__icon/instagram.png' %}" alt="" class="footer-socials__icon" width="24" height="24" loading="lazy">
-                                    <a href="https://www.instagram.com/autoliga.uz/" class="footer-socials__link" target="_blank" rel="noopener noreferrer">Instagram</a>
-                                </li>
-                                <li class="footer-socials__item">
-                                    <img src="{% static 'images/icons/main-social__icon/telegram.png' %}" alt="" class="footer-socials__icon" width="24" height="24" loading="lazy">
-                                    <a href="https://t.me/avtoligauz" class="footer-socials__link" target="_blank" rel="noopener noreferrer">Telegram</a>
-                                </li>
-                                <li class="footer-socials__item">
-                                    <img src="{% static 'images/icons/main-social__icon/youtube.png' %}" alt="" class="footer-socials__icon" width="24" height="24" loading="lazy">
-                                    <a href="https://youtube.com/@autoligauz" class="footer-socials__link" target="_blank" rel="noopener noreferrer">YouTube</a>
-                                </li>
-                                
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="footer-blocks__links">
-                        <p class="t-xsmall t-muted">
-                            <a class="no-effect" href="{% url 'home' %}" target="_blank" rel="noopener noreferrer">Autoliga</a>
-                            © {% now "Y" %} - 
-                            {% if LANGUAGE_CODE == 'uz' %}
-                                Barcha huquqlar himoyalangan
-                            {% elif LANGUAGE_CODE == 'ru' %}
-                                Все права защищены
-                            {% else %}
-                                All rights reserved
-                            {% endif %}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="sf__bottom">
+      <p>© {% now "Y" %} Autoliga. {% if lang == 'ru' %}Все права защищены{% elif lang == 'en' %}All rights reserved{% else %}Barcha huquqlar himoyalangan{% endif %}</p>
+      <p><a href="{% url 'privacy' %}">{% if lang == 'ru' %}Политика конфиденциальности{% elif lang == 'en' %}Privacy policy{% else %}Maxfiylik siyosati{% endif %}</a><a href="{% url 'terms' %}">{% if lang == 'ru' %}Условия использования{% elif lang == 'en' %}Terms of use{% else %}Foydalanish shartlari{% endif %}</a></p>
+      <p><a href="https://t.me/avtoligauz" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/autoliga.uz/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://youtube.com/@autoligauz" target="_blank" rel="noopener noreferrer">YouTube</a></p>
+    </div>
+  </div>
+</footer>
+{% endwith %}

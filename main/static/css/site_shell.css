@@ -1,0 +1,122 @@
+/* Header and footer of every page (main/includes/header.html, footer.html). Behaviour: js/site_shell.js.
+   Self-contained: px only (the old theme's rem is 10px) and #ids, so neither theme changes them. */
+#siteHeader, #siteHeader *, #siteFooter, #siteFooter * { box-sizing: border-box; }
+#siteHeader, #siteFooter { font: 500 16px/1.45 Manrope, Arial, sans-serif; letter-spacing: normal; text-align: left; -webkit-font-smoothing: antialiased; }
+#siteHeader ul, #siteFooter ul { margin: 0; padding: 0; list-style: none; }
+#siteHeader li, #siteFooter li { margin: 0; padding: 0; }
+#siteHeader li::before, #siteHeader li::marker, #siteFooter li::before { content: none; }
+#siteHeader a, #siteFooter a { border: 0; background: none; color: inherit; font: inherit; text-decoration: none; }
+#siteHeader a::before, #siteHeader a::after, #siteFooter a::before, #siteFooter a::after { content: none; }
+#siteHeader button { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#siteHeader a, #siteHeader button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#siteHeader a:focus-visible, #siteHeader button:focus-visible, #siteFooter a:focus-visible { outline: 2px solid #e8641f !important; outline-offset: 3px; }
+#siteHeader svg { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- capsule ---------- */
+#siteHeader { position: fixed; top: 14px; right: 0; left: 0; z-index: 1000; display: grid; grid-template-columns: auto 1fr auto; align-items: center; width: min(1240px, 100% - 40px); margin: 0 auto; padding: 0 10px 0 16px; border: 1px solid rgb(16 30 50 / .09); border-radius: 34px; background: #fff; color: #101e32; box-shadow: 0 10px 30px rgb(16 30 50 / .13); }
+#siteHeader .sh__logo { display: flex; align-items: center; gap: 10px; height: 66px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; }
+#siteHeader .sh__logo span { color: #004595; }
+#siteHeader .sh__logo img { display: block; width: 40px; height: 40px; }
+#siteHeader .sh__tools { display: flex; align-items: center; gap: 8px; }
+#siteHeader .sh__chev { width: 14px; height: 14px; opacity: .7; transition: transform .25s; }
+#siteHeader [aria-expanded="true"] > .sh__chev { transform: rotate(180deg); }
+#siteHeader .sh__cta { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px; border-radius: 23px; background: #ff7938; color: #161d28; font-size: 15px; font-weight: 800; white-space: nowrap; }
+#siteHeader .sh__lang { position: relative; }
+#siteHeader .sh__lang-btn { display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; font-weight: 700; }
+#siteHeader .sh__lang-list { position: absolute; top: calc(100% + 16px); right: 0; min-width: 150px; padding: 6px; border: 1px solid rgb(16 30 50 / .09); border-radius: 18px; background: #fff; box-shadow: 0 16px 36px rgb(16 30 50 / .16); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+#siteHeader .sh__lang-btn[aria-expanded="true"] + .sh__lang-list { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+#siteHeader .sh__lang-list a { display: flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 15px; }
+#siteHeader .sh__lang-list a[aria-current] { background: rgb(16 30 50 / .06); }
+.sh-dim { position: fixed; inset: 0; z-index: 999; background: rgb(16 30 50 / .38); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.sh-open { overflow: hidden; }
+.sh-open .sh-dim { opacity: 1; visibility: visible; transition: opacity .3s; }
+@media (hover: hover) {
+  #siteHeader .sh__link:hover, #siteHeader .sh__lang-btn:hover, #siteHeader .sh__lang-list a:hover { background: rgb(16 30 50 / .06); }
+  #siteHeader .sh__cta:hover { background: #ff9058; }
+  #siteFooter a:hover { color: #ff9a68; }
+}
+
+/* ---------- desktop: menu inside the capsule, models in a panel under it ---------- */
+@media (min-width: 1100px) {
+  #siteHeader .sh__burger, #siteHeader .sh__actions, #siteHeader .sh__brand-btn, #siteHeader .sh__cars-all { display: none; }
+  #siteHeader .sh__list { display: flex; justify-content: center; gap: 2px; }
+  #siteHeader .sh__link { display: flex; align-items: center; gap: 5px; height: 42px; padding: 0 14px; border-radius: 21px; font-size: 15.5px; font-weight: 600; white-space: nowrap; transition: background-color .2s; }
+  #siteHeader .sh__link[aria-current], #siteHeader .sh__models.is-current > .sh__link { background: rgb(16 30 50 / .08); }
+  #siteHeader .sh__mega { position: absolute; top: 100%; right: 0; left: 0; padding-top: 10px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .22s, transform .22s, visibility 0s .22s; }
+  #siteHeader .sh__models:hover > .sh__mega, #siteHeader .sh__models > [aria-expanded="true"] + .sh__mega { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .22s; }
+  /* keeps the panel open while the mouse crosses from the button to it */
+  #siteHeader .sh__models:hover > .sh__link::after { content: ""; position: absolute; top: 50%; bottom: -12px; width: 150px; margin-left: -34px; z-index: -1; }
+  #siteHeader .sh__mega-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 26px 20px; max-height: calc(100vh - 110px); overflow-y: auto; padding: 28px 30px 24px; border: 1px solid rgb(16 30 50 / .09); border-radius: 30px; background: #fff; box-shadow: 0 22px 50px rgb(16 30 50 / .18); }
+  #siteHeader .sh__brand-link { display: block; padding: 4px 12px 8px; font-size: 17px; font-weight: 800; }
+  #siteHeader .sh__cars a { display: block; padding: 7px 12px; border-radius: 10px; color: #44546a; font-size: 15px; }
+  #siteHeader .sh__cars a:hover { background: rgb(16 30 50 / .09); color: #101e32; }
+  #siteHeader .sh__brand-link:hover { color: #c94a08; }
+  #siteHeader .sh__all { display: flex; grid-column: 1 / -1; align-items: center; gap: 8px; padding: 18px 12px 0; border-top: 1px solid rgb(16 30 50 / .06); color: #c94a08; font-weight: 700; }
+}
+
+/* ---------- phone and tablet: the capsule itself opens (iOS style) ---------- */
+@media (max-width: 1099px) {
+  #siteHeader { top: calc(10px + env(safe-area-inset-top)); grid-template-columns: 1fr auto; grid-template-rows: 58px 0fr; width: calc(100% - 24px); padding: 0; border-radius: 30px; transition: grid-template-rows .42s cubic-bezier(.32, .72, 0, 1); }
+  .sh-open #siteHeader { grid-template-rows: 58px 1fr; }
+  #siteHeader .sh__logo { height: 58px; padding-left: 14px; font-size: 19px; }
+  #siteHeader .sh__logo img { width: 36px; height: 36px; }
+  #siteHeader .sh__tools { gap: 2px; padding-right: 7px; }
+  #siteHeader .sh__cta--bar { display: none; }
+  #siteHeader .sh__burger { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgb(16 30 50 / .07); }
+  #siteHeader .sh__burger span { position: absolute; top: 21px; left: 13px; width: 18px; height: 2px; border-radius: 2px; background: #101e32; transition: transform .3s; }
+  #siteHeader .sh__burger span:first-child { transform: translateY(-3.5px); }
+  #siteHeader .sh__burger span:last-child { transform: translateY(3.5px); }
+  #siteHeader .sh__burger[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+  #siteHeader .sh__burger[aria-expanded="true"] span:last-child { transform: rotate(-45deg); }
+  #siteHeader .sh__menu { grid-row: 2; grid-column: 1 / -1; align-self: stretch; min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .42s; }
+  .sh-open #siteHeader .sh__menu { visibility: visible; transition: none; }
+  #siteHeader .sh__sheet { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px 14px; }
+  #siteHeader .sh__list { overflow: hidden; border-radius: 20px; background: #f3f6f9; }
+  #siteHeader .sh__list > li + li { border-top: 1px solid rgb(16 30 50 / .08); }
+  #siteHeader .sh__link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 18px; font-size: 17px; font-weight: 600; }
+  #siteHeader .sh__link .sh__chev { width: 18px; height: 18px; }
+  #siteHeader .sh__link[aria-current], #siteHeader .sh__models.is-current > .sh__link { color: #c94a08; }
+  #siteHeader .sh__mega, #siteHeader .sh__cars { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .32s cubic-bezier(.32, .72, 0, 1), visibility 0s .32s; }
+  #siteHeader [aria-expanded="true"] + .sh__mega, #siteHeader [aria-expanded="true"] + .sh__cars { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .32s cubic-bezier(.32, .72, 0, 1); }
+  #siteHeader .sh__mega-in, #siteHeader .sh__cars > ul { min-height: 0; overflow: hidden; }
+  #siteHeader .sh__mega-in { background: #fafbfd; }
+  #siteHeader .sh__brand-link { display: none; }
+  #siteHeader .sh__brand-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 18px 0 28px; border-top: 1px solid rgb(16 30 50 / .07); font-size: 16px; font-weight: 700; }
+  #siteHeader .sh__cars a { display: flex; align-items: center; min-height: 44px; padding: 0 18px 0 40px; color: #44546a; font-size: 15.5px; }
+  #siteHeader .sh__all { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 18px 0 28px; border-top: 1px solid rgb(16 30 50 / .07); color: #c94a08; font-weight: 700; }
+  #siteHeader .sh__actions { display: grid; gap: 10px; margin-top: 12px; }
+  #siteHeader .sh__call, #siteHeader .sh__actions .sh__cta { display: flex; align-items: center; justify-content: center; gap: 9px; height: 52px; border-radius: 18px; font-size: 16px; font-weight: 700; }
+  #siteHeader .sh__actions .sh__cta { font-weight: 800; }
+  #siteHeader .sh__call { background: #f3f6f9; }
+}
+
+/* ---------- footer ---------- */
+#siteFooter { position: relative; z-index: 1; margin: 0; background: #14171c; color: #b9c1cc; font-size: 15px; }
+#siteFooter p { margin: 0; color: inherit; font: inherit; }
+#siteFooter .sf__in { width: min(1400px, 100% - 48px); margin: 0 auto; padding: 56px 0 26px; }
+#siteFooter .sf__top { display: grid; grid-template-columns: 290px 140px minmax(0, 1fr); gap: 36px 56px; }
+#siteFooter .sf__about { display: grid; align-content: start; justify-items: start; gap: 12px; }
+#siteFooter .sf__logo { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 25px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; }
+#siteFooter .sf__logo img { display: block; width: 46px; height: 46px; }
+#siteFooter .sf__phone { color: #fff; font-size: 21px; font-weight: 800; }
+#siteFooter .sf__title { margin-bottom: 10px; color: #fff; font-size: 16px; font-weight: 800; }
+#siteFooter .sf__col a { display: inline-block; padding: 5px 0; overflow-wrap: anywhere; }
+#siteFooter .sf__brands { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 30px 24px; }
+#siteFooter .sf__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; margin-top: 44px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .1); font-size: 14px; }
+#siteFooter .sf__bottom a + a { margin-left: 20px; }
+@media (max-width: 1099px) { #siteFooter .sf__top { grid-template-columns: 1fr 1fr; } #siteFooter .sf__brands { grid-column: 1 / -1; } }
+@media (max-width: 620px) {
+  #siteFooter .sf__in { width: calc(100% - 40px); padding-top: 40px; }
+  #siteFooter .sf__top { grid-template-columns: 1fr; gap: 32px; }
+  #siteFooter .sf__col ul, #siteFooter .sf__brands { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  #siteFooter .sf__brands { row-gap: 28px; }
+  #siteFooter .sf__brands ul { display: block; }
+  #siteFooter .sf__col a { padding: 8px 0; }
+  #siteFooter .sf__bottom { display: grid; margin-top: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { #siteHeader, #siteHeader *, .sh-dim { transition-duration: .01ms !important; transition-delay: 0s !important; } }
+@media print { #siteHeader, .sh-dim { display: none; } }
+
+/* Task 11: images with width/height attributes (CLS) keep their aspect ratio (image_tags.py).
+   :where() has zero specificity, so every size rule of the old theme still wins. */
+:where(img[data-resp]) { height: auto; }

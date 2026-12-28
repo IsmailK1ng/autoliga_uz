@@ -1,214 +1,55 @@
-{% load seo_tags %}
-{% load static %}
-<style>
-    .mxd-logo_txt {
-        font-weight: bold;
-        color: #004595;
-        font-size: 4rem;
-        text-transform: uppercase;
-    }
+{% load static seo_tags %}
+{% comment %}The one site header, the same on every page. Styles: css/site_shell.css, behaviour: js/site_shell.js.
+   >=1100px a white capsule with the menu inside; below it the capsule opens downwards into the menu.{% endcomment %}
+{% with page=request.resolver_match.url_name lang=LANGUAGE_CODE %}
+<header id="siteHeader" class="sh" data-lenis-prevent>
+  <a class="sh__logo" href="{% url 'home' %}"><img src="{% static 'images/logo/autoliga-logo.png' %}" alt="" width="40" height="40"><span>Autoliga</span></a>
 
-    @media (max-width: 768px) {
-        .mxd-logo_txt {
-            display: none;
-        }
-    }
-</style>
-<nav id="header" class="mxd-nav__wrap" data-lenis-prevent="">
-    <!-- Логотип -->
-    <div class="mxd-header__logo loading__fade">
-        <a href="{% url 'home' %}" class="mxd-logo">
-            <img src="{% static 'images/logo/autoliga-logo.png' %}" style="width: 60px;" class="mxd-logo__image" alt="Autoliga" width="945" height="945">
-            <span class="mxd-logo_txt">Autoliga</span>
-        </a>
-    </div>
-
-    <!-- Menyu (task 6): bitta HTML. <1200px: hamburger overlay (app.js); >=1200px: header'da gorizontal (css/site_menu.css) -->
-    <div class="mxd-menu__wrapper">
-        <div class="mxd-menu__base"></div>
-        <div class="mxd-menu__contain">
-            <div class="mxd-menu__inner">
-                <div class="mxd-menu__left">
-                    <p class="mxd-menu__caption menu-fade-in">
-                        Autoliga Uzbekistan<br>
-                        {% if LANGUAGE_CODE == 'ru' %}Надежные транспортные решения{% elif LANGUAGE_CODE == 'en' %}Reliable transport solutions{% else %}AUTOLIGA — rasmiy avtosalonlar va servislar tarmog‘i{% endif %}
-                    </p>
-                    <div class="main-menu">
-                        <nav class="main-menu__content" aria-label="{% if LANGUAGE_CODE == 'ru' %}Главное меню{% elif LANGUAGE_CODE == 'en' %}Main menu{% else %}Asosiy menyu{% endif %}">
-                            <ul id="main-menu" class="main-menu__accordion">
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'home' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'home' %}">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Главная{% elif LANGUAGE_CODE == 'en' %}Home{% else %}Bosh sahifa{% endif %}</span>
-                                    </a>
-                                </li>
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'dealers' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'dealers' %}">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Дилеры{% elif LANGUAGE_CODE == 'en' %}Dealers{% else %}Dilerlar{% endif %}</span>
-                                    </a>
-                                </li>
-                                <li class="main-menu__item main-menu__item--brands{% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'product_detail' %} active{% endif %}">
-                                    <button type="button" class="main-menu__toggle" aria-expanded="false" aria-controls="main-menu-brands">
-                                        <span class="main-menu__link">
-                                            <span class="main-menu__label main-menu__label--desktop">{% if LANGUAGE_CODE == 'ru' %}Бренды{% elif LANGUAGE_CODE == 'en' %}Brands{% else %}Brendlar{% endif %}</span>
-                                            <span class="main-menu__label main-menu__label--mobile">{% if LANGUAGE_CODE == 'ru' %}Модели{% elif LANGUAGE_CODE == 'en' %}Models{% else %}Modellar{% endif %}</span>
-                                            <span class="main-menu__arrow" aria-hidden="true">▼</span>
-                                        </span>
-                                    </button>
-                                    <ul class="submenu" id="main-menu-brands">
-                                        <li class="submenu__item submenu__item--all">
-                                            <a class="submenu__link" href="{% url 'products' %}">{% if LANGUAGE_CODE == 'ru' %}Все модели{% elif LANGUAGE_CODE == 'en' %}All models{% else %}Barcha modellar{% endif %}</a>
-                                        </li>
-                                        {% for brand in SITE_MENU %}
-                                        {% with brand_name=brand.name|default:brand.name_uz %}
-                                        {# Brand row = toggle; its models stay in the HTML and only collapse when JS runs (html.menu-js), so aria-expanded starts "true" #}
-                                        <li class="submenu__item submenu__item--brand">
-                                            <button type="button" class="submenu__brand-toggle" aria-expanded="true" aria-controls="menu-brand-{{ brand.slug }}">
-                                                <span class="submenu__brand-name">{{ brand_name }}</span>
-                                                <span class="submenu__chevron" aria-hidden="true">▼</span>
-                                            </button>
-                                            <div class="submenu__panel" id="menu-brand-{{ brand.slug }}">
-                                                <div class="submenu__panel-inner">
-                                                    <ul class="submenu__models">
-                                                        <li><a class="submenu__model-link submenu__model-link--all" href="{% url 'brand' brand.slug %}">{% if LANGUAGE_CODE == 'ru' %}Все модели {{ brand_name }}{% elif LANGUAGE_CODE == 'en' %}All {{ brand_name }} models{% else %}Barcha {{ brand_name }} modellari{% endif %}</a></li>
-                                                        {% for model in brand.menu_products %}
-                                                        <li><a class="submenu__model-link" href="{% url 'product_detail' model.slug %}">{{ model.title|default:model.title_uz }}</a></li>
-                                                        {% endfor %}
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </li>
-                                        {% endwith %}
-                                        {% endfor %}
-                                    </ul>
-                                </li>
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'news' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'news' %}">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Новости{% elif LANGUAGE_CODE == 'en' %}News{% else %}Yangiliklar{% endif %}</span>
-                                    </a>
-                                </li>
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'team' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'team' %}">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Команда{% elif LANGUAGE_CODE == 'en' %}Team{% else %}Jamoa{% endif %}</span>
-                                    </a>
-                                </li>
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'test_drive' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'test_drive' %}" data-track="test_drive_button">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Тест-драйв{% elif LANGUAGE_CODE == 'en' %}Test drive{% else %}Test-drayv{% endif %}</span>
-                                    </a>
-                                </li>
-                                <li class="main-menu__item{% if request.resolver_match.url_name == 'contact' %} active{% endif %}">
-                                    <a class="main-menu__link btn" href="{% url 'contact' %}">
-                                        <span class="btn-caption">{% if LANGUAGE_CODE == 'ru' %}Контакты{% elif LANGUAGE_CODE == 'en' %}Contacts{% else %}Bog'lanish{% endif %}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
-                </div>
-                <div class="mxd-menu__data menu-fade-in">
-                    <p class="t-xsmall">
-                        Autoliga Uzbekistan
-                    </p>
-                    <p class="t-xsmall">
-                        <i class="ph ph-copyright"></i>
-                        {% now "Y" %}
-                    </p>
-                </div>
+  <nav class="sh__menu" id="siteMenu" aria-label="{% if lang == 'ru' %}Главное меню{% elif lang == 'en' %}Main menu{% else %}Asosiy menyu{% endif %}">
+    <div class="sh__sheet">
+      <ul class="sh__list">
+        <li><a class="sh__link" href="{% url 'home' %}"{% if page == 'home' %} aria-current="page"{% endif %}>{% if lang == 'ru' %}Главная{% elif lang == 'en' %}Home{% else %}Bosh sahifa{% endif %}</a></li>
+        <li class="sh__models{% if page == 'products' or page == 'product_detail' or page == 'brand' %} is-current{% endif %}">
+          <button type="button" class="sh__link" aria-expanded="false" aria-controls="siteModels">{% if lang == 'ru' %}Модели{% elif lang == 'en' %}Models{% else %}Modellar{% endif %}<svg class="sh__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sh__mega" id="siteModels"><div class="sh__mega-in">
+            {% for brand in SITE_MENU %}{% with name=brand.name|default:brand.name_uz %}
+            <div class="sh__brand">
+              <a class="sh__brand-link" href="{% url 'brand' brand.slug %}">{{ name }}</a>
+              <button type="button" class="sh__brand-btn" aria-expanded="false" aria-controls="siteBrand-{{ brand.slug }}">{{ name }}<svg class="sh__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="sh__cars" id="siteBrand-{{ brand.slug }}"><ul>
+                <li class="sh__cars-all"><a href="{% url 'brand' brand.slug %}">{% if lang == 'ru' %}Все модели {{ name }}{% elif lang == 'en' %}All {{ name }} models{% else %}Barcha {{ name }} modellari{% endif %}</a></li>
+                {% for model in brand.menu_products %}<li><a href="{% url 'product_detail' model.slug %}">{{ model.title|default:model.title_uz }}</a></li>
+                {% endfor %}
+              </ul></div>
             </div>
-        </div>
+            {% endwith %}{% endfor %}
+            <a class="sh__all" href="{% url 'products' %}">{% if lang == 'ru' %}Все модели и цены{% elif lang == 'en' %}All models and prices{% else %}Barcha modellar va narxlar{% endif %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          </div></div>
+        </li>
+        <li><a class="sh__link" href="{% url 'dealers' %}"{% if page == 'dealers' %} aria-current="page"{% endif %}>{% if lang == 'ru' %}Дилеры{% elif lang == 'en' %}Dealers{% else %}Dilerlar{% endif %}</a></li>
+        <li><a class="sh__link" href="{% url 'news' %}"{% if page == 'news' %} aria-current="page"{% endif %}>{% if lang == 'ru' %}Новости{% elif lang == 'en' %}News{% else %}Yangiliklar{% endif %}</a></li>
+        <li><a class="sh__link" href="{% url 'team' %}"{% if page == 'team' %} aria-current="page"{% endif %}>{% if lang == 'ru' %}Команда{% elif lang == 'en' %}Team{% else %}Jamoa{% endif %}</a></li>
+        <li><a class="sh__link" href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{% if lang == 'ru' %}Контакты{% elif lang == 'en' %}Contacts{% else %}Bog‘lanish{% endif %}</a></li>
+      </ul>
+      <div class="sh__actions">
+        <a class="sh__call" href="tel:{{ SITE_CONTACTS.phone }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 5.2 2 2 0 0 1 4.1 3h3a2 2 0 0 1 2 1.7l.6 2.9a2 2 0 0 1-.6 1.8L7.9 10.7a16 16 0 0 0 5.4 5.4l1.3-1.200a2 2 0 0 1 1.8-.6l2.9.6a2 2 0 0 1 1.7 2Z"/></svg>{{ SITE_CONTACTS.phone_display }}</a>
+        <a class="sh__cta" href="{% url 'test_drive' %}" data-track="test_drive_button">{% if lang == 'ru' %}Тест-драйв{% elif lang == 'en' %}Test drive{% else %}Test-drayv{% endif %}</a>
+      </div>
     </div>
+  </nav>
 
-    <!-- Элементы управления -->
-    <div class="mxd-header__controls loading__fade">
-        <!-- Language switcher (task 14): plain links to the same page in each language, no JS needed -->
-        {% language_links as language_links %}
-        <div class="language-switcher-form" style="display: inline;">
-            <nav class="language-switcher" aria-label="{% if LANGUAGE_CODE == 'ru' %}Язык сайта{% elif LANGUAGE_CODE == 'en' %}Site language{% else %}Sayt tili{% endif %}">
-                <span class="language-current" tabindex="0">
-                    {% if LANGUAGE_CODE == 'ru' %}RU{% elif LANGUAGE_CODE == 'en' %}EN{% else %}UZ{% endif %}
-                </span>
-                <span class="language-arrow" aria-hidden="true">▼</span>
-                <div class="language-dropdown">
-                    {% for link in language_links %}<a class="language-option{% if link.current %} active{% endif %}" href="{{ link.href }}" hreflang="{{ link.code }}" lang="{{ link.code }}"{% if link.nofollow %} rel="nofollow"{% endif %}{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}</a>
-                    {% endfor %}
-                </div>
-            </nav>
-        </div>
-
-        {# the redesigned home page has one light theme and its own callback dialog (js/home.js) #}
-        {% if redesign %}
-        <a class="btn-mobile-icon" href="{% url 'contact' %}" data-callback aria-label="{{ t.callback }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
-        {% else %}
-        <button id="color-switcher" class="mxd-color-switcher" type="button" role="switch"
-            aria-label="light/dark mode" aria-checked="true"></button>
-
-        {% if request.resolver_match.url_name == 'home' %}
-        <a class="btn btn-anim btn-default btn-mobile-icon btn-outline slide-right-up" style="gap: 0;"
-            href="#faw-main-contact-form" target="_blank" aria-label="Перейти к форме связи">
-            <i class="ph-bold ph-arrow-up-right"></i>
-        </a>
-        {% endif %}
-        {% endif %}
-    </div>
-
-    <!-- Гамбургер -->
-    <div class="mxd-nav__contain loading__fade">
-        <a href="#0" class="mxd-nav__hamburger">
-            <div class="hamburger__base"></div>
-            <div class="hamburger__line"></div>
-            <div class="hamburger__line"></div>
-        </a>
-    </div>
-
-</nav>
-
+  <div class="sh__tools">
+    {# language switcher (task 14): plain links to the same page in each language #}
+    {% language_links as language_links %}
+    <nav class="sh__lang" aria-label="{% if lang == 'ru' %}Язык сайта{% elif lang == 'en' %}Site language{% else %}Sayt tili{% endif %}">
+      <button type="button" class="sh__lang-btn" aria-expanded="false" aria-controls="siteLang">{% if lang == 'ru' %}RU{% elif lang == 'en' %}EN{% else %}UZ{% endif %}<svg class="sh__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sh__lang-list" id="siteLang">{% for link in language_links %}<a href="{{ link.href }}" hreflang="{{ link.code }}" lang="{{ link.code }}"{% if link.nofollow %} rel="nofollow"{% endif %}{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}</a>{% endfor %}</div>
+    </nav>
+    <a class="sh__cta sh__cta--bar" href="{% url 'test_drive' %}" data-track="test_drive_button">{% if lang == 'ru' %}Тест-драйв{% elif lang == 'en' %}Test drive{% else %}Test-drayv{% endif %}</a>
+    <button type="button" class="sh__burger" aria-expanded="false" aria-controls="siteMenu" aria-label="{% if lang == 'ru' %}Меню{% elif lang == 'en' %}Menu{% else %}Menyu{% endif %}"><span></span><span></span></button>
+  </div>
+</header>
+<div class="sh-dim" id="siteDim"></div>
+{% endwith %}
 <script src="{% static 'js/error-logger.js' %}"></script>
-<script>
-/* Brands submenu: aria-expanded + keyboard (task 6). The mobile slide is app.js (#main-menu accordion). */
-(function () {
-    var item = document.querySelector('#main-menu .main-menu__item--brands');
-    if (!item) return;
-    var toggle = item.querySelector('.main-menu__toggle');
-    var desktop = window.matchMedia('(min-width: 1200px)');
-    function sync() { toggle.setAttribute('aria-expanded', item.classList.contains('open') ? 'true' : 'false'); }
-    function close() { item.classList.remove('open'); sync(); }
-    /* app.js toggles .open on mobile; on desktop the dropdown also opens on hover/focus (CSS) */
-    toggle.addEventListener('click', function () { setTimeout(sync, 0); });
-    item.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && item.classList.contains('open')) { close(); toggle.focus(); }
-    });
-    item.addEventListener('focusout', function (e) {
-        if (desktop.matches && !item.contains(e.relatedTarget)) close();
-    });
-    document.addEventListener('click', function (e) {
-        if (desktop.matches && !item.contains(e.target)) close();
-    });
-
-    /* Brand rows (menu UX): one brand open at a time. Panels collapse only once this
-       runs (html.menu-js); without JS every panel stays open. The brand of the current
-       brand / model page starts open. Not app.js's accordion: that one slides up every
-       other .submenu, the brands list itself included. */
-    var brandToggles = item.querySelectorAll('.submenu__brand-toggle');
-    if (!brandToggles.length) return;
-    function setBrand(btn, open) {
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('is-open', open);
-    }
-    var current = null;
-    Array.prototype.forEach.call(brandToggles, function (btn) {
-        var panel = document.getElementById(btn.getAttribute('aria-controls'));
-        Array.prototype.forEach.call(panel.querySelectorAll('a'), function (a) {
-            if (a.pathname === window.location.pathname) current = btn;
-        });
-        btn.addEventListener('click', function () {
-            var open = btn.getAttribute('aria-expanded') !== 'true';
-            /* desktop: the list changes height under the mouse, so keep the dropdown open
-               (as a click on "Brendlar" does) instead of relying on hover */
-            if (desktop.matches) { item.classList.add('open'); sync(); }
-            Array.prototype.forEach.call(brandToggles, function (other) { setBrand(other, other === btn && open); });
-        });
-    });
-    Array.prototype.forEach.call(brandToggles, function (btn) { setBrand(btn, btn === current); });
-    document.documentElement.classList.add('menu-js');
-})();
-</script>
+<script src="{% static 'js/site_shell.js' %}" defer></script>

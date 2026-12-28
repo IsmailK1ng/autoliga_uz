@@ -36,7 +36,7 @@ def responsive_img(file, alt='', sizes='100vw', loading='lazy', fetchpriority=''
     for key, value in attrs.items():
         if value not in (None, ''):
             img_attrs.append(('class' if key in ('class', 'class_') else key.replace('_', '-'), value))
-    # data-resp: lets the zero-specificity height:auto rule in site_menu.css keep the aspect ratio
+    # data-resp: lets the zero-specificity height:auto rule in site_shell.css keep the aspect ratio
     img = format_html('<img{} data-resp>', format_html_join('', ' {}="{}"', img_attrs))
     if not info['srcset']:
         return img

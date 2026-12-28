@@ -8,27 +8,6 @@
   var icon = function (name) { return '<svg class="h-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
   var plainClick = function (e) { return !(e.metaKey || e.ctrlKey || e.shiftKey || e.button); };
 
-  /* ---------- header (includes/header.html): app.js does this on the other pages ---------- */
-  var root = document.documentElement, burger = $('#header .mxd-nav__hamburger'), overlay = $('#header .mxd-menu__wrapper');
-  var brandsItem = $('#main-menu .main-menu__item--brands');
-  if (burger && overlay) {
-    var setMenu = function (open) {
-      root.classList.toggle('menu-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-    };
-    burger.setAttribute('role', 'button');
-    burger.setAttribute('aria-label', burger.closest('nav').querySelector('.main-menu__content').getAttribute('aria-label'));
-    setMenu(false);
-    burger.addEventListener('click', function (e) { e.preventDefault(); setMenu(!root.classList.contains('menu-open')); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); burger.focus(); }
-    });
-    window.matchMedia('(min-width: 1200px)').addEventListener('change', function () { setMenu(false); });
-  }
-  if (brandsItem) {
-    $('.main-menu__toggle', brandsItem).addEventListener('click', function () { brandsItem.classList.toggle('open'); });
-  }
-
   /* ---------- dialogs ---------- */
   $$('dialog.h-dialog').forEach(function (dialog) {
     $('[data-close]', dialog).addEventListener('click', function () { dialog.close(); });

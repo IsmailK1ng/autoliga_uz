@@ -12,15 +12,15 @@ Every card and button is a plain link to a real page; js/home.js only adds the f
 {% block theme_css %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Funnel+Sans:wght@400;500;700&family=Manrope:wght@500..800&display=swap">
-    <link rel="stylesheet" href="{% static 'css/home_header.css' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500..800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/site_shell.css' %}">
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
 {% endblock theme_css %}
 {% block large_screens_css %}{% endblock %}
 
 {% block content %}
 {% include 'main/includes/home_icons.html' %}
-{% include 'main/includes/header.html' with redesign=True %}
+{% include 'main/includes/header.html' %}
 
 <main>
   <h1 class="h-sr">{% if LANGUAGE_CODE == 'ru' %}AUTOLIGA — сеть официальных автосалонов и сервисов{% elif LANGUAGE_CODE == 'en' %}AUTOLIGA — network of official car dealerships and service centers{% else %}AUTOLIGA — rasmiy avtosalonlar va servislar tarmog‘i{% endif %}</h1>
@@ -150,19 +150,7 @@ Every card and button is a plain link to a real page; js/home.js only adds the f
   </section>
 </main>
 
-<footer class="h-footer" id="footer">
-  <div class="h-wrap">
-    <div class="h-footer__row">
-      <a class="h-logo" href="{% url 'home' %}"><img src="{% static 'images/logo/autoliga-logo.png' %}" alt="" width="36" height="36"><span>AUTOLIGA<small>{{ t.tagline }}</small></span></a>
-      <a class="h-footer__phone" href="tel:{{ SITE_CONTACTS.phone }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ SITE_CONTACTS.phone_display }}</a>
-      <a href="mailto:{{ SITE_CONTACTS.email }}">{{ SITE_CONTACTS.email }}</a>
-      <a href="https://t.me/avtoligauz" target="_blank" rel="noopener">Telegram</a>
-      <a href="https://www.instagram.com/autoliga.uz/" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://youtube.com/@autoligauz" target="_blank" rel="noopener">YouTube</a>
-    </div>
-    <p class="h-footer__notes">© {% now "Y" %} Autoliga. {{ t.rights }}. <a href="{% url 'products' %}">{{ t.all_cars }}</a> · <a href="{% url 'privacy' %}">{{ t.privacy }}</a> · <a href="{% url 'terms' %}">{{ t.terms }}</a></p>
-  </div>
-</footer>
+{% include 'main/includes/footer.html' %}
 
 <div class="h-dock">
   <a class="h-dock__side" href="tel:{{ SITE_CONTACTS.phone }}"><svg class="h-i" viewBox="0 0 24 24"><use href="#i-phone"/></svg>{{ t.call }}</a>

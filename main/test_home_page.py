@@ -81,17 +81,33 @@ class HomePageTests(TestCase):
             self.assertIn('application/ld+json', html)
             for value, _label in REGION_CHOICES:
                 self.assertIn(f'<option value="{value}">', html)
-            self.assertIn('id="main-menu"', html)                                # the site's own header
+            self.assertIn('id="siteHeader"', html)
             self.assertNotIn('id="color-switcher"', html)
             self.assertIn('id="compareDialog"', html)
             self.assertNotIn('plugins.css', html)                                # the old theme is not loaded here
 
     def test_other_pages_keep_the_old_theme(self):
         html = self.client.get('/contact/').content.decode()
-        for css in ('plugins.css', 'main_site.css', 'site_main.css', 'site_menu.css', 'large_screens.css'):
+        for css in ('plugins.css', 'main_site.css', 'site_main.css', 'site_shell.css', 'large_screens.css'):
             self.assertIn(css, html)
         self.assertNotIn('home.css', html)
-        self.assertIn('id="color-switcher"', html)
+        self.assertNotIn('id="color-switcher"', html)
+
+    def test_one_header_and_footer_on_every_page(self):
+        def part(html, start, end):
+            self.assertEqual(html.count(start), 1)
+            block = html[html.index(start):]
+            block = block[:block.index(end)]
+            block = re.sub(r'<div class="sh__lang-list".*?</div>', '', block, flags=re.S)       # links to the same page in uz/ru/en
+            return re.sub(r'\s+', ' ', block.replace(' aria-current="page"', '').replace(' is-current', ''))
+        for prefix in ('', '/ru', '/en'):
+            pages = [self.client.get(prefix + path).content.decode() for path in (
+                '/', '/contact/', '/dealers/', '/news/', '/team/', '/test-drive/', '/products/', '/products/jetour-t2/',
+                '/brand/jetour/', '/dealers/yunusobod/', '/privacy/', '/terms/')]
+            for start, end in (('<header id="siteHeader"', '</header>'), ('<footer id="siteFooter"', '</footer>')):
+                self.assertEqual(len({part(html, start, end) for html in pages}), 1, prefix + start)
+            self.assertFalse([h for h in pages if '{#' in h or '{%' in h])
+            self.assertIn(f'href="{prefix}/products/jetour-t2/"', part(pages[0], '<footer id="siteFooter"', '</footer>'))
 
     def test_empty_database(self):
         ProductCategory.objects.all().delete()
